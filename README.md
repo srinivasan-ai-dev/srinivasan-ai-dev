@@ -1,5 +1,3 @@
 <p align="center">
-  <a href="./index.html">
-    <img src="./banner.gif" alt="Lakeside Autumn — Three.js" width="100%" />
-  </a>
+  <img src="./assets/lakeside-banner.gif" alt="Procedural Lakeside Seasons — Python (NumPy + Pillow)" width="100%" />
 </p>
