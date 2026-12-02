@@ -1,3 +1,5 @@
 <p align="center">
-  <img src="./demo.gif" alt="Demo" width="300" />
+  <a href="./index.html">
+    <img src="./banner.gif" alt="Lakeside Autumn — Three.js" width="100%" />
+  </a>
 </p>

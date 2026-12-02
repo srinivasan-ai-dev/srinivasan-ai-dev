@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lakeside Autumn — srinivasan-ai-dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1416;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const LOOP_DURATION = 6.0;
+    const TAU = Math.PI * 2.0;
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+
+    // Normalized world coordinates: X in [-aspect, aspect], Y in [-1, 1]
+    let aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(-aspect, aspect, 1, -1, 0.1, 20);
+    camera.position.z = 5;
+
+    // Seeded PRNG for deterministic layout
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Environment Shader: Misty Sky, Sun Glow, Shimmering Lake & Grass Bank
+    // -------------------------------------------------------------------------
+    const envUniforms = {
+      uTime: { value: 0 },
+      uAspect: { value: aspect },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+    };
+
+    const envMaterial = new THREE.ShaderMaterial({
+      uniforms: envUniforms,
+      depthWrite: false,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform vec2 uResolution;
+
+        const float TAU = 6.28318530718;
+
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p *= 2.03;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        // 4x4 Bayer matrix for subtle stippled/ASCII-like texture
+        float bayer4(vec2 pos) {
+          vec2 p = mod(floor(pos), 4.0);
+          int x = int(p.x);
+          int y = int(p.y);
+          int idx = y * 4 + x;
+          float m[16];
+          m[0]=0.0;  m[1]=8.0;  m[2]=2.0;  m[3]=10.0;
+          m[4]=12.0; m[5]=4.0;  m[6]=14.0; m[7]=6.0;
+          m[8]=3.0;  m[9]=11.0; m[10]=1.0; m[11]=9.0;
+          m[12]=15.0;m[13]=7.0; m[14]=13.0;m[15]=5.0;
+          for (int i = 0; i < 16; i++) {
+            if (i == idx) return m[i] / 16.0;
+          }
+          return 0.0;
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          // World-like coords: x in [-uAspect, uAspect], y in [-1, 1]
+          vec2 p = vec2((uv.x - 0.5) * 2.0 * uAspect, (uv.y - 0.5) * 2.0);
+          float phase = (uTime / 6.0) * TAU;
+
+          // Horizon and shore lines
+          float horizonY = 0.06;
+          float shoreY = -0.34 + 0.04 * sin(p.x * 1.1 + 0.6) + 0.02 * cos(p.x * 2.7);
+
+          vec3 col = vec3(0.0);
+
+          if (p.y > horizonY) {
+            // Misty golden-teal sky
+            float h = clamp((p.y - horizonY) / (1.0 - horizonY), 0.0, 1.0);
+            vec3 skyTop = vec3(0.18, 0.27, 0.28);
+            vec3 skyMid = vec3(0.45, 0.56, 0.51);
+            vec3 skyHor = vec3(0.86, 0.80, 0.60);
+            col = mix(skyHor, skyMid, smoothstep(0.0, 0.45, h));
+            col = mix(col, skyTop, smoothstep(0.45, 1.0, h));
+
+            // Soft drifting mist
+            float mist = fbm(vec2(p.x * 1.4 + sin(phase) * 0.15, p.y * 2.8));
+            col += vec3(0.14, 0.11, 0.06) * mist * (1.0 - h);
+
+            // Warm sun glow peeking from upper-center-left through the canopy
+            vec2 sunPos = vec2(-0.12 * uAspect, 0.28);
+            float sunDist = length((p - sunPos) * vec2(0.8, 1.2));
+            col += vec3(1.0, 0.78, 0.42) * exp(-sunDist * 2.3) * 0.52;
+
+            // Distant misty shoreline silhouette
+            float treeLine = horizonY + 0.08 + 0.07 * fbm(vec2(p.x * 3.5, 1.2));
+            if (p.y < treeLine) {
+              float distFade = smoothstep(treeLine, horizonY, p.y);
+              col = mix(col, vec3(0.28, 0.36, 0.34), 0.55 * distFade);
+            }
+          } else if (p.y > shoreY) {
+            // Shimmering lake water
+            float depth = clamp((horizonY - p.y) / (horizonY - shoreY), 0.0, 1.0);
+            vec3 waterFar = vec3(0.46, 0.61, 0.58);
+            vec3 waterMid = vec3(0.12, 0.36, 0.44);
+            vec3 waterNear = vec3(0.05, 0.18, 0.24);
+            col = mix(waterFar, waterMid, smoothstep(0.0, 0.45, depth));
+            col = mix(col, waterNear, smoothstep(0.45, 1.0, depth));
+
+            // Animated horizontal ripples (periodic in phase)
+            float wave1 = sin(p.y * 85.0 - phase * 2.0 + sin(p.x * 5.0 + phase) * 1.4);
+            float wave2 = sin(p.y * 140.0 + phase * 3.0 + p.x * 8.0);
+            float ripple = smoothstep(0.55, 0.98, wave1 * 0.6 + wave2 * 0.4);
+
+            // Sunlit cyan & gold shimmer column in the center-left
+            float sunCol = exp(-pow((p.x + 0.10 * uAspect) * 1.5, 2.0));
+            col += vec3(0.45, 0.78, 0.78) * ripple * (0.18 + 0.52 * sunCol);
+            col += vec3(1.0, 0.80, 0.44) * ripple * sunCol * 0.42;
+
+            // Warm orange reflection of the overhanging autumn canopy on the right
+            float canopyRef = smoothstep(-0.2 * uAspect, 0.75 * uAspect, p.x);
+            float refWave = noise(vec2(p.x * 6.0 + sin(phase) * 0.4, p.y * 28.0 + cos(phase) * 0.5));
+            col = mix(col, vec3(0.75, 0.32, 0.08), canopyRef * refWave * 0.36 * (1.0 - depth * 0.4));
+
+            // Subtle shore foam line
+            float shoreFoam = exp(-abs(p.y - shoreY) * 55.0);
+            col += vec3(0.55, 0.68, 0.62) * shoreFoam * 0.45;
+          } else {
+            // Sunlit golden-green grass bank
+            float bankD = clamp((shoreY - p.y) / (shoreY + 1.0), 0.0, 1.0);
+            float gNoise = fbm(vec2(p.x * 4.5, p.y * 9.0));
+            vec3 grassLight = vec3(0.76, 0.72, 0.24);
+            vec3 grassMid = vec3(0.36, 0.42, 0.14);
+            vec3 grassDark = vec3(0.11, 0.14, 0.07);
+
+            col = mix(grassMid, grassLight, smoothstep(0.32, 0.80, gNoise));
+            col = mix(col, grassDark, smoothstep(0.35, 1.0, bankD) * 0.55);
+
+            // Grass blade micro-texture
+            float blades = noise(vec2(p.x * 65.0 + sin(p.y * 25.0 + phase) * 0.5, p.y * 18.0));
+            col *= 0.82 + 0.36 * blades;
+
+            // Cast shadow of the tree & overhanging canopy across the grass
+            float shadowMask = smoothstep(-0.35 * uAspect, 0.35 * uAspect, p.x + (p.y + 0.6) * 0.35);
+            float shadowDapple = fbm(vec2(p.x * 5.0 + sin(phase) * 0.08, p.y * 7.0));
+            shadowMask *= smoothstep(0.25, 0.75, shadowDapple + 0.28);
+            col = mix(col, col * vec3(0.24, 0.26, 0.22), shadowMask * 0.78);
+          }
+
+          // Subtle stippled pixel-art / ASCII-inspired dither texture
+          vec2 pix = floor(uv * uResolution / 3.0);
+          float dither = (bayer4(pix) - 0.5) * 0.055;
+          col = clamp(col + dither, 0.0, 1.0);
+
+          // Soft vignette
+          float vig = 1.0 - 0.28 * dot(uv - 0.5, uv - 0.5) * 2.2;
+          col *= vig;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const envQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), envMaterial);
+    envQuad.frustumCulled = false;
+    scene.add(envQuad);
+
+    // -------------------------------------------------------------------------
+    // 2. Tree Trunk & Overhanging Branches (3D Tapered Tubes)
+    // -------------------------------------------------------------------------
+    const treeGroup = new THREE.Group();
+    scene.add(treeGroup);
+
+    function createBranchMesh(points, rStart, rEnd, colorHex) {
+      const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const segs = 28;
+      const radial = 8;
+      const geom = new THREE.TubeGeometry(curve, segs, 1, radial, false);
+      const pos = geom.attributes.position;
+      const v = new THREE.Vector3();
+      const center = new THREE.Vector3();
+
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        curve.getPointAt(t, center);
+        const radius = THREE.MathUtils.lerp(rStart, rEnd, Math.pow(t, 0.8));
+        for (let j = 0; j <= radial; j++) {
+          const idx = i * (radial + 1) + j;
+          v.fromBufferAttribute(pos, idx);
+          v.sub(center).multiplyScalar(radius).add(center);
+          pos.setXYZ(idx, v.x, v.y, v.z);
+        }
+      }
+      geom.computeVertexNormals();
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      return new THREE.Mesh(geom, mat);
+    }
+
+    // Main gnarled trunk on the right side
+    treeGroup.add(createBranchMesh([
+      [1.38, -0.82, 0.2],
+      [1.26, -0.35, 0.2],
+      [1.20,  0.12, 0.2],
+      [1.06,  0.52, 0.2],
+      [0.65,  0.74, 0.2],
+      [0.05,  0.78, 0.2],
+      [-0.65, 0.72, 0.2]
+    ], 0.16, 0.022, 0x18100c));
+
+    // Secondary sweeping branches
+    treeGroup.add(createBranchMesh([
+      [1.16, 0.28, 0.15],
+      [0.80, 0.50, 0.15],
+      [0.28, 0.60, 0.15],
+      [-0.36, 0.58, 0.15]
+    ], 0.065, 0.012, 0x20140f));
+
+    treeGroup.add(createBranchMesh([
+      [1.05, 0.48, 0.18],
+      [1.32, 0.76, 0.18],
+      [1.65, 0.96, 0.18]
+    ], 0.06, 0.014, 0x18100c));
+
+    treeGroup.add(createBranchMesh([
+      [0.55, 0.72, 0.16],
+      [-0.05, 0.88, 0.16],
+      [-0.85, 0.90, 0.16]
+    ], 0.045, 0.01, 0x20140f));
+
+    // Roots
+    treeGroup.add(createBranchMesh([
+      [1.34, -0.66, 0.22],
+      [1.14, -0.80, 0.22],
+      [0.92, -0.88, 0.22]
+    ], 0.065, 0.015, 0x18100c));
+
+    treeGroup.add(createBranchMesh([
+      [1.42, -0.68, 0.22],
+      [1.62, -0.82, 0.22],
+      [1.82, -0.90, 0.22]
+    ], 0.07, 0.015, 0x18100c));
+
+    // -------------------------------------------------------------------------
+    // 3. Wooden Rope Swing Hanging Over the Lake
+    // -------------------------------------------------------------------------
+    const swingPivot = new THREE.Group();
+    swingPivot.position.set(0.32, 0.60, 0.25);
+    scene.add(swingPivot);
+
+    const ropeMat = new THREE.LineBasicMaterial({ color: 0xc2b28a, transparent: true, opacity: 0.85 });
+    const ropeLeftGeom = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.06, 0, 0),
+      new THREE.Vector3(-0.06, -0.78, 0)
+    ]);
+    const ropeRightGeom = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.06, 0, 0),
+      new THREE.Vector3(0.06, -0.78, 0)
+    ]);
+    swingPivot.add(new THREE.Line(ropeLeftGeom, ropeMat));
+    swingPivot.add(new THREE.Line(ropeRightGeom, ropeMat));
+
+    const seatMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.022, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x3b2316 })
+    );
+    seatMesh.position.set(0, -0.78, 0);
+    swingPivot.add(seatMesh);
+
+    // -------------------------------------------------------------------------
+    // 4. Glowing Autumn Canopy & Hanging Willow Tendrils (Three.js Points)
+    // -------------------------------------------------------------------------
+    const rand = mulberry32(20261203);
+    const leafCount = 9500;
+    const leafPositions = new Float32Array(leafCount * 3);
+    const leafColors = new Float32Array(leafCount * 3);
+    const leafSizes = new Float32Array(leafCount);
+    const leafSeeds = new Float32Array(leafCount);
+
+    const palette = [
+      new THREE.Color(0x5c1806), // deep burnt shadow
+      new THREE.Color(0xb8370a), // rich autumn orange
+      new THREE.Color(0xf26f13), // bright tangerine
+      new THREE.Color(0xffa624), // glowing amber
+      new THREE.Color(0xffde64)  // sunlit gold
+    ];
+
+    // Canopy clusters + trailing tendrils across widescreen
+    const clusters = [
+      { cx: 1.15, cy: 0.78, rx: 0.72, ry: 0.40, w: 0.24 },
+      { cx: 0.45, cy: 0.80, rx: 0.65, ry: 0.34, w: 0.22 },
+      { cx: -0.25, cy: 0.78, rx: 0.60, ry: 0.30, w: 0.20 },
+      { cx: -0.95, cy: 0.82, rx: 0.55, ry: 0.28, w: 0.14 },
+      { cx: 1.55, cy: 0.56, rx: 0.42, ry: 0.38, w: 0.12 }
+    ];
+
+    // Pre-generate crisp hanging willow-like vine anchors
+    const vineCount = 38;
+    const vines = Array.from({ length: vineCount }, () => ({
+      x: -1.15 + rand() * 2.35,
+      topY: 0.62 + rand() * 0.22,
+      len: 0.22 + rand() * 0.48
+    }));
+
+    for (let i = 0; i < leafCount; i++) {
+      let x, y, z, colorWeight;
+
+      if (i < leafCount * 0.74) {
+        // Pick cluster
+        let r = rand() * 0.92;
+        let cl = clusters[0];
+        for (const c of clusters) {
+          if (r <= c.w) { cl = c; break; }
+          r -= c.w;
+        }
+        const ang = rand() * TAU;
+        const rad = Math.pow(rand(), 0.62);
+        x = cl.cx + Math.cos(ang) * rad * cl.rx;
+        y = cl.cy + Math.sin(ang) * rad * cl.ry;
+        z = 0.26 + (rand() - 0.5) * 0.15;
+        colorWeight = THREE.MathUtils.clamp(0.45 + (0.8 - x) * 0.20 + (rand() - 0.5) * 0.45, 0, 1);
+      } else {
+        // Hanging glowing leaf tendrils
+        const v = vines[Math.floor(rand() * vineCount)];
+        const tDrop = Math.pow(rand(), 1.1);
+        x = v.x + Math.sin(tDrop * 5.0) * 0.015 + (rand() - 0.5) * 0.025;
+        y = v.topY - tDrop * v.len;
+        z = 0.28 + (rand() - 0.5) * 0.08;
+        colorWeight = THREE.MathUtils.clamp(0.55 + tDrop * 0.45 + (rand() - 0.5) * 0.25, 0, 1);
+      }
+
+      leafPositions[i * 3] = x;
+      leafPositions[i * 3 + 1] = y;
+      leafPositions[i * 3 + 2] = z;
+
+      const cIdx = colorWeight * (palette.length - 1);
+      const i0 = Math.floor(cIdx);
+      const i1 = Math.min(i0 + 1, palette.length - 1);
+      const c = palette[i0].clone().lerp(palette[i1], cIdx - i0);
+      leafColors[i * 3] = c.r;
+      leafColors[i * 3 + 1] = c.g;
+      leafColors[i * 3 + 2] = c.b;
+
+      leafSizes[i] = 3.0 + rand() * 5.2;
+      leafSeeds[i] = rand();
+    }
+
+    const leafGeom = new THREE.BufferGeometry();
+    leafGeom.setAttribute('position', new THREE.BufferAttribute(leafPositions, 3));
+    leafGeom.setAttribute('aColor', new THREE.BufferAttribute(leafColors, 3));
+    leafGeom.setAttribute('aSize', new THREE.BufferAttribute(leafSizes, 1));
+    leafGeom.setAttribute('aSeed', new THREE.BufferAttribute(leafSeeds, 1));
+
+    const leafUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: renderer.getPixelRatio() }
+    };
+
+    const leafMat = new THREE.ShaderMaterial({
+      uniforms: leafUniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: /* glsl */ `
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aSeed;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vSeed;
+
+        const float TAU = 6.28318530718;
+
+        void main() {
+          vColor = aColor;
+          vSeed = aSeed;
+          float phase = (uTime / 6.0) * TAU + aSeed * TAU;
+          vec3 pos = position;
+          // Gentle periodic breeze sway
+          pos.x += sin(phase + pos.y * 4.0) * 0.016;
+          pos.y += cos(phase * 2.0 + pos.x * 3.0) * 0.006;
+
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * uPixelRatio;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying float vSeed;
+        void main() {
+          vec2 d = gl_PointCoord - 0.5;
+          float r = length(d);
+          if (r > 0.5) discard;
+          // Crisp stippled glow
+          float alpha = smoothstep(0.5, 0.12, r) * 0.88;
+          gl_FragColor = vec4(vColor * (1.05 + 0.15 * vSeed), alpha);
+        }
+      `
+    });
+
+    const canopyPoints = new THREE.Points(leafGeom, leafMat);
+    scene.add(canopyPoints);
+
+    // -------------------------------------------------------------------------
+    // 5. Falling Leaves & Drifting Fireflies (Periodic 6s Loop)
+    // -------------------------------------------------------------------------
+    const fallCount = 140;
+    const fallPos = new Float32Array(fallCount * 3);
+    const fallCol = new Float32Array(fallCount * 3);
+    const fallMeta = new Float32Array(fallCount * 3); // [phaseOffset, speedMult, size]
+
+    for (let i = 0; i < fallCount; i++) {
+      fallPos[i * 3] = -1.1 + rand() * 2.1;
+      fallPos[i * 3 + 1] = 0.65 - rand() * 0.25;
+      fallPos[i * 3 + 2] = 0.32;
+
+      const isFirefly = rand() < 0.28;
+      const c = isFirefly
+        ? new THREE.Color(0xfff08a)
+        : palette[2 + Math.floor(rand() * 3)];
+      fallCol[i * 3] = c.r;
+      fallCol[i * 3 + 1] = c.g;
+      fallCol[i * 3 + 2] = c.b;
+
+      fallMeta[i * 3] = rand();
+      fallMeta[i * 3 + 1] = isFirefly ? 0.0 : 1.0; // 0 = firefly, 1 = falling leaf
+      fallMeta[i * 3 + 2] = isFirefly ? (4.0 + rand() * 4.0) : (5.0 + rand() * 5.0);
+    }
+
+    const fallGeom = new THREE.BufferGeometry();
+    fallGeom.setAttribute('position', new THREE.BufferAttribute(fallPos, 3));
+    fallGeom.setAttribute('aColor', new THREE.BufferAttribute(fallCol, 3));
+    fallGeom.setAttribute('aMeta', new THREE.BufferAttribute(fallMeta, 3));
+
+    const fallUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: renderer.getPixelRatio() }
+    };
+
+    const fallMat = new THREE.ShaderMaterial({
+      uniforms: fallUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 aColor;
+        attribute vec3 aMeta;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vAlpha;
+
+        const float TAU = 6.28318530718;
+
+        void main() {
+          vColor = aColor;
+          float tNorm = fract(uTime / 6.0 + aMeta.x);
+          float phase = tNorm * TAU;
+          vec3 pos = position;
+
+          if (aMeta.y > 0.5) {
+            // Falling leaf from canopy down to water/grass
+            pos.y = mix(0.68, -0.82, tNorm);
+            pos.x += sin(phase * 2.0 + aMeta.x * 12.0) * 0.12 - tNorm * 0.15;
+            vAlpha = sin(tNorm * 3.14159265) * 0.9;
+          } else {
+            // Hovering firefly near shore/grass
+            pos.y = -0.35 + sin(phase + aMeta.x * 10.0) * 0.25;
+            pos.x += cos(phase + aMeta.x * 7.0) * 0.18;
+            vAlpha = 0.45 + 0.55 * sin(phase * 2.0);
+          }
+
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aMeta.z * uPixelRatio;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          float r = length(gl_PointCoord - 0.5);
+          if (r > 0.5) discard;
+          float glow = exp(-r * r * 14.0);
+          gl_FragColor = vec4(vColor, glow * vAlpha);
+        }
+      `
+    });
+
+    scene.add(new THREE.Points(fallGeom, fallMat));
+
+    // -------------------------------------------------------------------------
+    // Render & Loop Control
+    // -------------------------------------------------------------------------
+    function updateScene(t) {
+      const wrapped = ((t % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
+      envUniforms.uTime.value = wrapped;
+      leafUniforms.uTime.value = wrapped;
+      fallUniforms.uTime.value = wrapped;
+
+      // Gentle periodic swing oscillation
+      const swingPhase = (wrapped / LOOP_DURATION) * TAU;
+      swingPivot.rotation.z = Math.sin(swingPhase) * 0.085;
+    }
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      aspect = w / h;
+      camera.left = -aspect;
+      camera.right = aspect;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      envUniforms.uAspect.value = aspect;
+      envUniforms.uResolution.value.set(w, h);
+      leafUniforms.uPixelRatio.value = renderer.getPixelRatio();
+      fallUniforms.uPixelRatio.value = renderer.getPixelRatio();
+    }
+    window.addEventListener('resize', handleResize);
+
+    let manualMode = false;
+    window.__renderAt = function (t) {
+      manualMode = true;
+      updateScene(t);
+      renderer.render(scene, camera);
+    };
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (manualMode) return;
+      updateScene(clock.getElapsedTime());
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
