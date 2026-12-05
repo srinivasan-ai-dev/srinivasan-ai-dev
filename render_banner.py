@@ -12,8 +12,8 @@ W, H = 200, 125
 SCALE = 4
 OUT_W, OUT_H = W * SCALE, H * SCALE
 T_CYCLE = 20.0
-FPS = 8
-N_FRAMES = int(T_CYCLE * FPS)  # 160 frames
+FPS = 7
+N_FRAMES = int(T_CYCLE * FPS)  # 140 frames
 TAU = 2.0 * np.pi
 
 N_SEASONS = 5
@@ -393,26 +393,27 @@ class Scene:
         yy, xx = self.yy, self.xx
         rng = np.random.default_rng(1337)
 
-        # Dense, full tree canopy covering the entire crown (x=28..198, y=0..46)
+        # Wide-spread, dense real-tree canopy covering the full upper portion (x=0..200)
         clumps: list[tuple[float, float, float, float]] = []
         arch_anchors = [
-            (184.0, 18.0, 24.0, 18.0),
-            (188.0, 34.0, 20.0, 18.0),
-            (168.0, 16.0, 24.0, 16.0),
+            (190.0, 14.0, 22.0, 18.0),
+            (190.0, 34.0, 18.0, 18.0),
+            (172.0, 14.0, 24.0, 16.0),
             (164.0, 28.0, 20.0, 15.0),
-            (146.0, 12.0, 24.0, 14.0),
-            (126.0, 11.0, 22.0, 13.0),
-            (104.0, 10.0, 20.0, 11.0),
-            (80.0, 11.0, 20.0, 11.0),
-            (58.0, 14.0, 20.0, 12.0),
-            (38.0, 19.0, 18.0, 12.0),
+            (146.0, 10.0, 24.0, 14.0),
+            (122.0, 9.0, 24.0, 13.0),
+            (98.0, 8.5, 22.0, 12.0),
+            (74.0, 9.5, 22.0, 12.0),
+            (50.0, 11.0, 22.0, 13.0),
+            (26.0, 13.0, 22.0, 14.0),
+            (6.0, 17.0, 18.0, 15.0),
         ]
         for ax, ay, sx, sy in arch_anchors:
-            for _ in range(18):
-                cx = ax + float(rng.uniform(-sx * 0.75, sx * 0.75))
-                cy = ay + float(rng.uniform(-sy * 0.68, sy * 0.68))
-                rx = float(rng.uniform(4.5, 10.5))
-                ry = float(rng.uniform(3.5, 8.5))
+            for _ in range(20):
+                cx = ax + float(rng.uniform(-sx * 0.78, sx * 0.78))
+                cy = ay + float(rng.uniform(-sy * 0.70, sy * 0.70))
+                rx = float(rng.uniform(4.8, 11.0))
+                ry = float(rng.uniform(3.8, 9.0))
                 clumps.append((cx, cy, rx, ry))
 
         dist = np.zeros((H, W), dtype=np.float32)
@@ -423,11 +424,11 @@ class Scene:
         # Full, rich foliage with lacy edges & deep interior shadows
         leaf_clump = fbm(606, xx * 0.28, yy * 0.34, 3)
         leaf_micro = value_noise_2d(607, xx * 1.0, yy * 1.0)
-        density = smoothstep((dist * 0.92 + leaf_clump * 0.42 + leaf_micro * 0.20 - 0.38) / 0.20)
+        density = smoothstep((dist * 0.94 + leaf_clump * 0.42 + leaf_micro * 0.20 - 0.35) / 0.20)
 
-        # Gentle arched sky-opening around the swing (keeps canopy full above it!)
-        gap = np.exp(-((xx - 86.0) / 16.0) ** 2 - ((yy - 28.0) / 7.0) ** 2)
-        density = np.clip(density * (1.0 - 0.55 * gap), 0.0, 1.0)
+        # Gentle arched sky-opening around the swing (keeps upper canopy dense!)
+        gap = np.exp(-((xx - 88.0) / 15.0) ** 2 - ((yy - 29.0) / 6.5) ** 2)
+        density = np.clip(density * (1.0 - 0.48 * gap), 0.0, 1.0)
 
         sun_rim = np.exp(-((xx - 84.0) / 44.0) ** 2 - ((yy - 22.0) / 17.0) ** 2)
         shade = np.clip(
@@ -464,11 +465,14 @@ class Scene:
         sky_t = np.clip(yy / self.horizon, 0.0, 1.0)[..., None]
         sky_col = blend(w, SKY_TOP) * (1.0 - sky_t) + blend(w, SKY_HOR) * sky_t
 
-        # Soft storm cloud bands during Rain season
+        # Soft painterly clouds in every season, deeper storm clouds in Rain
+        cloud_mask = smoothstep((self.cloud_tex - 0.44) / 0.28) * (1.0 - sky_t[..., 0] * 0.55)
         if rain_w > 0.05:
             cloud_dark = np.array([0.07, 0.10, 0.14], dtype=np.float32)
-            cloud_mask = smoothstep((self.cloud_tex - 0.42) / 0.28) * (1.0 - sky_t[..., 0] * 0.6)
             sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.55 * rain_w) + cloud_dark * (cloud_mask[..., None] * 0.55 * rain_w)
+        else:
+            cloud_lit = blend(w, SUN_COL) * 0.35 + blend(w, SKY_HOR) * 0.65
+            sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.22) + cloud_lit * (cloud_mask[..., None] * 0.22)
 
         # Balanced sun glow (never blows out the swing!)
         sun_r = np.sqrt(((xx - 84.0) / 44.0) ** 2 + ((yy - 30.0) / 22.0) ** 2)
@@ -638,11 +642,10 @@ class Scene:
             )
 
         # ------------------------------------------------------------------
-        # 7. Crisp Two-Rope Wooden Swing (High-Contrast Against Sun/Water)
+        # 7. Clean Smooth Two-Rope Wooden Swing
         # ------------------------------------------------------------------
         th = 0.068 * np.sin(TAU * t / 5.0)
-        rope_col = np.array([0.52, 0.36, 0.20], dtype=np.float32)
-        rope_hi = np.array([0.90, 0.80, 0.56], dtype=np.float32)
+        rope_col = np.array([0.84, 0.74, 0.52], dtype=np.float32)
         ends = []
         for rx in self.ropes_x:
             ky = self.knot_y(rx)
@@ -656,16 +659,14 @@ class Scene:
                 px = int(round(rx + (ex - rx) * u))
                 py = int(round(ky + (ey - ky) * u))
                 if 0 <= px < W and 0 <= py < H:
-                    img[py, px] = rope_hi if (py % 2 == 0) else rope_col
-                    if px + 1 < W:
-                        img[py, px + 1] = img[py, px + 1] * 0.55 + np.array([0.16, 0.10, 0.06], dtype=np.float32) * 0.45
+                    img[py, px] = img[py, px] * 0.18 + rope_col * 0.82
 
         (x0_s, y0_s), (x1_s, y1_s) = ends
         sx0 = max(0, int(round(min(x0_s, x1_s))) - 2)
         sx1 = min(W - 1, int(round(max(x0_s, x1_s))) + 2)
         sy = int(np.clip(round(0.5 * (y0_s + y1_s)), 0, H - 2))
         img[sy, sx0 : sx1 + 1] = [0.68, 0.48, 0.28] if winter_w < 0.5 else [0.88, 0.92, 0.98]
-        img[sy + 1, sx0 : sx1 + 1] = [0.20, 0.11, 0.06]
+        img[sy + 1, sx0 : sx1 + 1] = [0.22, 0.12, 0.06]
 
         # ------------------------------------------------------------------
         # 8. Full Tree Canopy Foliage & Organic Willow Vines
@@ -817,9 +818,8 @@ def main() -> None:
         append_images=frames_pil[1:],
         duration=int(round(1000 / FPS)),
         loop=0,
-        quality=54,
+        quality=75,
         method=4,
-        minimize_size=True,
     )
     size_mb = out_path.stat().st_size / (1024 * 1024)
     print(f"Rendered {N_FRAMES} frames -> {out_path} ({size_mb:.2f} MB)")
