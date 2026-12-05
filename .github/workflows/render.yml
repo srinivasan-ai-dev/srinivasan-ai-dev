@@ -25,15 +25,15 @@ jobs:
       - name: Install dependencies
         run: pip install --no-cache-dir numpy pillow
 
-      - name: Render 20s seasonal lakeside banner
-        run: python render_banner.py --out assets/lakeside-banner.gif
+      - name: Render 18s seasonal lakeside LED WebP banner
+        run: python render_banner.py --out assets/lakeside-banner.webp
 
       - name: Commit updated banner
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/lakeside-banner.gif
+          git add assets/lakeside-banner.webp
           if ! git diff --cached --quiet; then
-            git commit -m "Regenerate procedural lakeside-banner.gif"
+            git commit -m "Regenerate procedural lakeside-banner.webp"
             git push
           fi

@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/lakeside-banner.gif" alt="Procedural Lakeside Seasons — Python (NumPy + Pillow)" width="100%" />
+  <img src="./assets/lakeside-banner.webp" alt="Procedural Lakeside Seasons — LED Dot-Matrix (Python)" width="100%" />
 </p>
