@@ -23,81 +23,81 @@ T_CHANGE = T_STEP - T_SEASON       # 1.4s crossfade
 
 # Season order: [Summer, Spring (after Summer), Rain, Autumn, Winter]
 SKY_TOP = np.array([
-    [0.14, 0.28, 0.26],  # 0: Summer
-    [0.24, 0.38, 0.50],  # 1: Spring (Cherry Blossom)
-    [0.13, 0.17, 0.23],  # 2: Rain
-    [0.20, 0.22, 0.25],  # 3: Autumn
+    [0.14, 0.28, 0.27],  # 0: Summer
+    [0.24, 0.38, 0.50],  # 1: Spring
+    [0.10, 0.14, 0.20],  # 2: Rain (deep storm cloud sky)
+    [0.20, 0.22, 0.26],  # 3: Autumn
     [0.14, 0.19, 0.28],  # 4: Winter
 ], dtype=np.float32)
 
 SKY_HOR = np.array([
-    [0.68, 0.84, 0.68],  # 0: Summer
-    [0.82, 0.86, 0.90],  # 1: Spring
-    [0.44, 0.52, 0.58],  # 2: Rain
-    [0.86, 0.74, 0.52],  # 3: Autumn
-    [0.54, 0.62, 0.72],  # 4: Winter
+    [0.58, 0.74, 0.62],  # 0: Summer
+    [0.72, 0.78, 0.84],  # 1: Spring
+    [0.34, 0.42, 0.48],  # 2: Rain (misty storm horizon)
+    [0.78, 0.66, 0.46],  # 3: Autumn
+    [0.48, 0.56, 0.68],  # 4: Winter
 ], dtype=np.float32)
 
 SUN_COL = np.array([
-    [1.00, 0.97, 0.80],  # 0: Summer (radiant warm gold-white)
-    [1.00, 0.95, 0.88],  # 1: Spring (bright morning sun)
-    [0.62, 0.70, 0.78],  # 2: Rain
-    [1.00, 0.84, 0.48],  # 3: Autumn
-    [0.80, 0.87, 0.98],  # 4: Winter
+    [1.00, 0.94, 0.72],  # 0: Summer
+    [1.00, 0.92, 0.82],  # 1: Spring
+    [0.48, 0.56, 0.64],  # 2: Rain (overcast)
+    [1.00, 0.80, 0.44],  # 3: Autumn
+    [0.76, 0.84, 0.96],  # 4: Winter
 ], dtype=np.float32)
 
 PINE_COL = np.array([
     [0.08, 0.19, 0.13],
     [0.12, 0.24, 0.20],
-    [0.10, 0.15, 0.18],
+    [0.08, 0.12, 0.15],
     [0.14, 0.17, 0.11],
     [0.11, 0.15, 0.22],
 ], dtype=np.float32)
 
 WATER_FAR = np.array([
-    [0.20, 0.60, 0.58],
-    [0.26, 0.60, 0.66],
-    [0.20, 0.30, 0.36],
+    [0.20, 0.58, 0.56],
+    [0.24, 0.56, 0.62],
+    [0.15, 0.24, 0.30],
     [0.20, 0.48, 0.52],
     [0.22, 0.31, 0.42],
 ], dtype=np.float32)
 
 WATER_NEAR = np.array([
     [0.04, 0.24, 0.32],
-    [0.06, 0.28, 0.36],
-    [0.06, 0.14, 0.20],
+    [0.06, 0.27, 0.35],
+    [0.04, 0.10, 0.16],
     [0.05, 0.20, 0.28],
     [0.08, 0.14, 0.22],
 ], dtype=np.float32)
 
 GRASS_LIT = np.array([
-    [0.74, 0.96, 0.26],  # Summer
-    [0.56, 0.86, 0.30],  # Spring
-    [0.18, 0.34, 0.15],  # Rain
-    [0.92, 0.80, 0.22],  # Autumn
+    [0.68, 0.90, 0.22],  # Summer
+    [0.54, 0.84, 0.28],  # Spring
+    [0.16, 0.32, 0.14],  # Rain
+    [0.88, 0.76, 0.20],  # Autumn
     [0.92, 0.96, 1.00],  # Winter
 ], dtype=np.float32)
 
 GRASS_SHADE = np.array([
     [0.09, 0.19, 0.06],
     [0.11, 0.22, 0.09],
-    [0.06, 0.13, 0.07],
+    [0.05, 0.12, 0.06],
     [0.18, 0.14, 0.05],
     [0.44, 0.53, 0.66],
 ], dtype=np.float32)
 
 BEAM_COL = np.array([
-    [0.46, 0.44, 0.25],  # Summer: rich golden god rays
-    [0.38, 0.36, 0.30],  # Spring: crisp morning rays
-    [0.10, 0.13, 0.16],  # Rain
-    [0.38, 0.26, 0.12],  # Autumn
-    [0.11, 0.13, 0.18],  # Winter
+    [0.32, 0.30, 0.16],  # Summer (warm, non-clipping)
+    [0.28, 0.26, 0.22],  # Spring
+    [0.04, 0.05, 0.07],  # Rain
+    [0.28, 0.19, 0.08],  # Autumn
+    [0.07, 0.09, 0.13],  # Winter
 ], dtype=np.float32)
 
 LEAF_DARK = np.array([
     [0.03, 0.13, 0.03],  # Summer
     [0.36, 0.11, 0.20],  # Spring: deep sakura shadow
-    [0.04, 0.11, 0.05],  # Rain
+    [0.03, 0.10, 0.04],  # Rain
     [0.30, 0.06, 0.02],  # Autumn
     [0.07, 0.05, 0.05],  # Winter
 ], dtype=np.float32)
@@ -105,16 +105,16 @@ LEAF_DARK = np.array([
 LEAF_MID = np.array([
     [0.24, 0.58, 0.10],  # Summer
     [0.92, 0.48, 0.66],  # Spring: sakura pink
-    [0.12, 0.32, 0.11],  # Rain
+    [0.11, 0.30, 0.10],  # Rain
     [0.82, 0.25, 0.04],  # Autumn
     [0.14, 0.11, 0.10],  # Winter
 ], dtype=np.float32)
 
 LEAF_BRIGHT = np.array([
-    [0.86, 1.00, 0.36],  # Summer: glowing sunlit leaves
-    [1.00, 0.90, 0.95],  # Spring: luminous sakura tips
-    [0.26, 0.48, 0.20],  # Rain
-    [1.00, 0.70, 0.18],  # Autumn
+    [0.82, 0.98, 0.32],  # Summer
+    [1.00, 0.88, 0.94],  # Spring
+    [0.24, 0.44, 0.18],  # Rain
+    [1.00, 0.68, 0.16],  # Autumn
     [0.90, 0.94, 0.99],  # Winter
 ], dtype=np.float32)
 
@@ -173,11 +173,11 @@ def fbm(seed: int, x: np.ndarray, y: np.ndarray, octaves: int = 3) -> np.ndarray
 
 
 def build_led_cell_mask(scale: int, width: int, height: int) -> np.ndarray:
-    """Build a luminous circular-diode LED dot-matrix mask."""
+    """Build a crisp circular-diode LED dot-matrix mask."""
     cy, cx = np.mgrid[0:scale, 0:scale].astype(np.float32)
     center = (scale - 1.5) * 0.5
     radial = np.hypot(cx - center, cy - center)
-    cell = np.clip(1.12 - 0.16 * radial, 0.56, 1.04)
+    cell = np.clip(1.10 - 0.16 * radial, 0.56, 1.02)
     cell[scale - 1, :] *= 0.62
     cell[:, scale - 1] *= 0.62
     return np.tile(cell, (height, width))[..., None].astype(np.float32)
@@ -226,14 +226,15 @@ class Scene:
         self.pine_top = self.horizon - pine_h
         self.is_pine = (self.yy >= self.pine_top[None, :]) & (self.yy < self.horizon)
 
-        # Static fbm textures (vertical striated bark + fine fissures)
+        # Static fbm textures
         self.mist_tex = fbm(202, self.xx * 0.05, self.yy * 0.10, 3)
+        self.cloud_tex = fbm(205, self.xx * 0.04, self.yy * 0.09, 3)
         self.bark_ridge = fbm(303, self.xx * 0.72, self.yy * 0.08, 3)
         self.bark_fissure = value_noise_2d(304, self.xx * 1.4, self.yy * 0.20)
         self.blades_tex = value_noise_2d(404, self.xx * 0.85, self.yy * 0.36)
         self.dapple_tex = fbm(505, self.xx * 0.08, self.yy * 0.12, 3)
 
-        # Detailed gnarled trunk, roots, boughs, twigs, and rim lights
+        # Clean realistic trunk (no sticking-out roots) + balanced branches
         (
             self.trunk_mask,
             self.branch_mask,
@@ -243,11 +244,11 @@ class Scene:
             self.limb_rim,
         ) = self._build_tree()
 
-        # Dense multi-layered foliage canopy + organic willow vines
+        # Full, lush canopy filling the whole tree crown + willow vines
         self.canopy_density, self.canopy_shade, self.tendrils = self._build_foliage()
 
         # Swing anchor points along the underside of the overarching limb
-        self.ropes_x = (88.0, 100.0)
+        self.ropes_x = (94.0, 106.0)
         self.seat_y = 84.0
 
         # Precompute 800x500 LED dot-matrix cell mask
@@ -272,13 +273,13 @@ class Scene:
         # Particle seeds
         rng = np.random.default_rng(777)
         self.n_leaves = 55
-        self.leaf_x0 = rng.uniform(10.0, 185.0, self.n_leaves)
-        self.leaf_y0 = rng.uniform(12.0, 38.0, self.n_leaves)
+        self.leaf_x0 = rng.uniform(24.0, 192.0, self.n_leaves)
+        self.leaf_y0 = rng.uniform(10.0, 36.0, self.n_leaves)
         self.leaf_phase = rng.uniform(0.0, 1.0, self.n_leaves)
         self.leaf_col_idx = rng.integers(0, 3, self.n_leaves)
 
         self.n_petals = 70
-        self.petal_x0 = rng.uniform(10.0, 185.0, self.n_petals)
+        self.petal_x0 = rng.uniform(24.0, 192.0, self.n_petals)
         self.petal_y0 = rng.uniform(8.0, 36.0, self.n_petals)
         self.petal_phase = rng.uniform(0.0, 1.0, self.n_petals)
 
@@ -287,28 +288,28 @@ class Scene:
         self.snow_phase = rng.uniform(0.0, 1.0, self.n_snow)
         self.snow_speed = rng.choice([1, 2], self.n_snow)
 
-        # Multi-layered diagonal rain streaks
-        self.n_rain = 220
-        self.rain_x0 = rng.uniform(-20.0, W + 40.0, self.n_rain)
+        # Realistic long, steep diagonal rain streaks across 2 depth layers
+        self.n_rain = 180
+        self.rain_x0 = rng.uniform(-10.0, W + 30.0, self.n_rain)
         self.rain_phase = rng.uniform(0.0, 1.0, self.n_rain)
-        self.rain_speed = rng.choice([4, 5, 6], self.n_rain)
-        self.rain_len = rng.integers(5, 11, self.n_rain)
-        self.rain_alpha = rng.uniform(0.22, 0.58, self.n_rain).astype(np.float32)
+        self.rain_speed = rng.choice([5, 6, 7], self.n_rain)
+        self.rain_len = rng.integers(10, 19, self.n_rain)
+        self.rain_alpha = rng.uniform(0.16, 0.42, self.n_rain).astype(np.float32)
 
-        # Raindrop splashes & ripples on lake
-        self.n_drops = 36
-        self.drop_x = rng.uniform(6.0, W - 24.0, self.n_drops)
+        # Crisp raindrop splashes & ripples on lake
+        self.n_drops = 32
+        self.drop_x = rng.uniform(6.0, W - 28.0, self.n_drops)
         self.drop_y = rng.uniform(self.horizon + 2.0, 88.0, self.n_drops)
         self.drop_phase = rng.uniform(0.0, 1.0, self.n_drops)
 
-        # Butterflies (active in both Summer and Spring!)
+        # Butterflies (active in both Summer and Spring)
         self.n_butterflies = 14
         self.bf_x0 = rng.uniform(16.0, 155.0, self.n_butterflies)
         self.bf_y0 = rng.uniform(56.0, 110.0, self.n_butterflies)
         self.bf_phase = rng.uniform(0.0, 1.0, self.n_butterflies)
 
         # Floating golden dust/pollen motes inside sunbeams
-        self.n_motes = 42
+        self.n_motes = 36
         self.mote_x0 = rng.uniform(28.0, 132.0, self.n_motes)
         self.mote_y0 = rng.uniform(20.0, 105.0, self.n_motes)
         self.mote_phase = rng.uniform(0.0, TAU, self.n_motes)
@@ -321,50 +322,50 @@ class Scene:
         self.sp_freq = rng.choice([2, 3, 4], self.n_sparkles)
 
         # Fish jumps inside 20s cycle
-        self.jumps = [(1.8, 56.0, 72.0, 1.0), (6.5, 128.0, 76.0, -1.0)]
+        self.jumps = [(1.8, 56.0, 72.0, 1.0), (6.5, 132.0, 76.0, -1.0)]
 
     def _build_tree(self):
         yy, xx = self.yy, self.xx
-        # Gnarled main trunk on the right with organic bend & dual root buttresses
-        trunk_cx = 175.0 - 6.5 * smoothstep((90.0 - yy) / 58.0) + 2.4 * np.sin(yy * 0.085)
-        trunk_half = 7.8 + 8.5 * smoothstep((yy - 78.0) / 45.0) + 1.5 * np.sin(yy * 0.16)
-        trunk_mask = (np.abs(xx - trunk_cx) < trunk_half) & (yy >= 27.0)
+        # Clean, realistic trunk on the right (smoothly tapering, gentle base flare, no root spikes!)
+        trunk_cx = 172.0 - 4.5 * smoothstep((88.0 - yy) / 56.0) + 1.6 * np.sin(yy * 0.08)
+        base_flare = 7.2 * smoothstep((yy - 92.0) / 33.0) ** 1.6
+        trunk_half = 7.2 + base_flare + 0.9 * np.sin(yy * 0.14)
+        trunk_mask = (np.abs(xx - trunk_cx) < trunk_half) & (yy >= 28.0)
 
-        # Left & right gnarled root buttresses gripping the shore
-        root_l = draw_curved_branch(xx, yy, [(168.0, 96.0, 4.8), (156.0, 108.0, 3.6), (140.0, 118.0, 2.0), (126.0, 123.0, 0.9)])
-        root_r = draw_curved_branch(xx, yy, [(182.0, 98.0, 4.5), (190.0, 110.0, 3.2), (197.0, 120.0, 1.8)])
-        trunk_mask |= root_l | root_r
+        # Smooth crown junction so there is zero notch at the top of the trunk
+        branch_mask = draw_curved_branch(xx, yy, [(168.0, 38.0, 6.2), (166.0, 29.0, 4.8), (156.0, 22.0, 3.6)])
 
-        # Primary overarching bough curving gracefully from trunk (172, 32) to (10, 29)
+        # Balanced overarching bough curving gracefully to x=44 (not stretched across the whole screen)
         bough_pts = [
-            (172.0, 32.0, 5.2),
-            (154.0, 23.0, 4.0),
-            (128.0, 18.0, 3.0),
-            (96.0, 18.0, 2.2),
-            (64.0, 20.5, 1.6),
-            (36.0, 24.5, 1.1),
-            (10.0, 29.0, 0.6),
+            (166.0, 29.0, 4.4),
+            (148.0, 21.5, 3.4),
+            (126.0, 18.0, 2.5),
+            (102.0, 18.5, 2.0),
+            (78.0, 20.5, 1.4),
+            (56.0, 23.5, 0.9),
+            (40.0, 26.5, 0.55),
         ]
-        branch_mask = draw_curved_branch(xx, yy, bough_pts)
+        branch_mask |= draw_curved_branch(xx, yy, bough_pts)
 
         xs = np.arange(W, dtype=np.float32)
         b_arr = np.array(bough_pts)
         limb_y = np.interp(xs, b_arr[:, 0][::-1], b_arr[:, 1][::-1])
 
-        # Rich network of secondary & tertiary branches + twigs
+        # Symmetrical, realistic crown branches spreading up, left, and right
         extra_branches = [
-            [(172.0, 30.0, 3.6), (183.0, 19.0, 2.4), (196.0, 8.0, 1.1)],
-            [(181.0, 23.0, 2.0), (191.0, 27.0, 1.2), (198.0, 32.0, 0.7)],
-            [(154.0, 23.0, 2.4), (145.0, 13.0, 1.5), (132.0, 5.0, 0.8)],
-            [(145.0, 14.0, 1.2), (156.0, 7.0, 0.7)],
-            [(128.0, 18.5, 2.0), (114.0, 10.5, 1.2), (96.0, 5.0, 0.7)],
-            [(115.0, 18.5, 1.6), (92.0, 25.0, 1.1), (68.0, 29.5, 0.6)],
-            [(142.0, 21.0, 1.5), (124.0, 28.0, 1.0), (108.0, 33.0, 0.6)],
-            [(98.0, 18.0, 1.4), (82.0, 11.0, 0.9), (66.0, 7.0, 0.5)],
-            [(76.0, 19.5, 1.3), (58.0, 13.0, 0.9), (40.0, 8.0, 0.5)],
-            [(62.0, 21.0, 1.1), (46.0, 28.0, 0.7), (30.0, 32.0, 0.45)],
-            [(46.0, 23.0, 1.0), (32.0, 16.5, 0.7), (18.0, 12.0, 0.45)],
-            [(30.0, 25.5, 0.8), (18.0, 21.0, 0.55), (6.0, 18.0, 0.4)],
+            # Right-side crown & spreading limbs
+            [(168.0, 31.0, 4.0), (178.0, 22.0, 2.8), (190.0, 14.0, 1.5), (197.0, 9.0, 0.8)],
+            [(176.0, 25.0, 2.2), (187.0, 27.0, 1.4), (196.0, 30.0, 0.7)],
+            [(167.0, 29.0, 3.2), (162.0, 16.0, 2.0), (156.0, 7.0, 0.9)],
+            # Upper-center crown forks
+            [(148.0, 21.5, 2.3), (140.0, 13.0, 1.4), (130.0, 6.0, 0.7)],
+            [(140.0, 14.0, 1.2), (148.0, 7.0, 0.65)],
+            [(126.0, 18.0, 1.9), (116.0, 11.0, 1.1), (104.0, 6.0, 0.6)],
+            [(104.0, 18.5, 1.4), (92.0, 12.0, 0.85), (80.0, 7.5, 0.5)],
+            # Delicate lower/outer twigs
+            [(132.0, 19.0, 1.4), (120.0, 25.5, 0.9), (112.0, 29.0, 0.5)],
+            [(80.0, 20.5, 1.1), (68.0, 15.0, 0.75), (56.0, 11.0, 0.45)],
+            [(64.0, 22.0, 0.9), (52.0, 27.0, 0.6), (42.0, 30.0, 0.4)],
         ]
         for pts in extra_branches:
             branch_mask |= draw_curved_branch(xx, yy, pts)
@@ -372,16 +373,15 @@ class Scene:
         combined = trunk_mask | branch_mask
         shifted_down = np.roll(combined, 1, axis=0)
         shifted_down[0, :] = False
-        branch_top = combined & (~shifted_down) & (yy < 54.0) & (xx < 176.0)
+        branch_top = combined & (~shifted_down) & (yy < 54.0) & (xx < 194.0)
 
-        # Warm sunlit rim on left edge of trunk + underside of overarching boughs
         shifted_left = np.roll(trunk_mask, 1, axis=1)
         shifted_left[:, 0] = False
         tree_rim = trunk_mask & (~shifted_left)
 
         shifted_up = np.roll(branch_mask, -1, axis=0)
         shifted_up[-1, :] = False
-        limb_rim = branch_mask & (~shifted_up) & (xx < 168.0)
+        limb_rim = branch_mask & (~shifted_up) & (xx < 166.0)
 
         return trunk_mask, branch_mask, limb_y, branch_top, tree_rim, limb_rim
 
@@ -393,26 +393,26 @@ class Scene:
         yy, xx = self.yy, self.xx
         rng = np.random.default_rng(1337)
 
-        # ~135 overlapping organic leaf clumps for rich, dense, layered canopy
+        # Dense, full tree canopy covering the entire crown (x=28..198, y=0..46)
         clumps: list[tuple[float, float, float, float]] = []
         arch_anchors = [
-            (184.0, 20.0, 22.0, 18.0),
-            (166.0, 26.0, 22.0, 18.0),
-            (150.0, 13.0, 24.0, 14.0),
-            (128.0, 11.0, 22.0, 13.0),
-            (104.0, 9.5, 20.0, 11.0),
-            (78.0, 10.0, 18.0, 10.0),
-            (52.0, 12.0, 20.0, 12.0),
-            (28.0, 17.0, 20.0, 13.0),
-            (12.0, 23.0, 14.0, 12.0),
-            (188.0, 42.0, 16.0, 18.0),
+            (184.0, 18.0, 24.0, 18.0),
+            (188.0, 34.0, 20.0, 18.0),
+            (168.0, 16.0, 24.0, 16.0),
+            (164.0, 28.0, 20.0, 15.0),
+            (146.0, 12.0, 24.0, 14.0),
+            (126.0, 11.0, 22.0, 13.0),
+            (104.0, 10.0, 20.0, 11.0),
+            (80.0, 11.0, 20.0, 11.0),
+            (58.0, 14.0, 20.0, 12.0),
+            (38.0, 19.0, 18.0, 12.0),
         ]
         for ax, ay, sx, sy in arch_anchors:
-            for _ in range(14):
-                cx = ax + float(rng.uniform(-sx * 0.72, sx * 0.72))
-                cy = ay + float(rng.uniform(-sy * 0.65, sy * 0.65))
-                rx = float(rng.uniform(4.0, 9.5))
-                ry = float(rng.uniform(3.2, 7.8))
+            for _ in range(18):
+                cx = ax + float(rng.uniform(-sx * 0.75, sx * 0.75))
+                cy = ay + float(rng.uniform(-sy * 0.68, sy * 0.68))
+                rx = float(rng.uniform(4.5, 10.5))
+                ry = float(rng.uniform(3.5, 8.5))
                 clumps.append((cx, cy, rx, ry))
 
         dist = np.zeros((H, W), dtype=np.float32)
@@ -420,31 +420,31 @@ class Scene:
             d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
             dist = np.maximum(dist, np.clip(1.0 - d, 0.0, 1.0))
 
-        # Crisp leaf-cluster texture with deep interior pockets & lacy outer edges
-        leaf_clump = fbm(606, xx * 0.30, yy * 0.36, 3)
-        leaf_micro = value_noise_2d(607, xx * 1.05, yy * 1.05)
-        density = smoothstep((dist * 0.86 + leaf_clump * 0.44 + leaf_micro * 0.22 - 0.43) / 0.21)
+        # Full, rich foliage with lacy edges & deep interior shadows
+        leaf_clump = fbm(606, xx * 0.28, yy * 0.34, 3)
+        leaf_micro = value_noise_2d(607, xx * 1.0, yy * 1.0)
+        density = smoothstep((dist * 0.92 + leaf_clump * 0.42 + leaf_micro * 0.20 - 0.38) / 0.20)
 
-        # Backlit sun-gap around (x=76, y=23) so sunshine streams through
-        gap = np.exp(-((xx - 76.0) / 13.5) ** 2 - ((yy - 25.0) / 7.5) ** 2)
-        density = np.clip(density * (1.0 - 0.68 * gap), 0.0, 1.0)
+        # Gentle arched sky-opening around the swing (keeps canopy full above it!)
+        gap = np.exp(-((xx - 86.0) / 16.0) ** 2 - ((yy - 28.0) / 7.0) ** 2)
+        density = np.clip(density * (1.0 - 0.55 * gap), 0.0, 1.0)
 
-        sun_rim = np.exp(-((xx - 76.0) / 42.0) ** 2 - ((yy - 22.0) / 17.0) ** 2)
+        sun_rim = np.exp(-((xx - 84.0) / 44.0) ** 2 - ((yy - 22.0) / 17.0) ** 2)
         shade = np.clip(
-            0.40 * sun_rim + 0.48 * leaf_clump + 0.28 * leaf_micro - 0.14 * (1.0 - dist),
+            0.38 * sun_rim + 0.48 * leaf_clump + 0.28 * leaf_micro - 0.14 * (1.0 - dist),
             0.0,
             1.0,
         )
 
-        # Dense curtain of swaying willow tendrils
+        # Swaying willow vines hanging from the overarching branch
         rng_v = np.random.default_rng(909)
         tendrils = []
-        for _ in range(62):
-            tx = float(rng_v.uniform(8.0, 174.0))
-            top_y = float(self.limb_y[int(tx)]) + rng_v.uniform(-1.5, 3.5)
-            length = float(rng_v.uniform(10.0, 35.0))
-            if 82.0 < tx < 106.0:
-                length = min(length, 13.0)
+        for _ in range(56):
+            tx = float(rng_v.uniform(36.0, 166.0))
+            top_y = float(self.limb_y[int(tx)]) + rng_v.uniform(-1.0, 3.5)
+            length = float(rng_v.uniform(10.0, 32.0))
+            if 88.0 < tx < 112.0:
+                length = min(length, 11.0)
             tendrils.append((tx, top_y, length))
 
         return density, shade, tendrils
@@ -452,7 +452,6 @@ class Scene:
     def render_frame(self, t: float) -> np.ndarray:
         w = seasons(t)
         wd = wind(t)
-        # Season order: [Summer, Spring, Rain, Autumn, Winter]
         summer_w, spring_w, rain_w, autumn_w, winter_w = [float(x) for x in w]
         leaf_cover = summer_w + spring_w * 0.98 + rain_w + autumn_w * 0.95 + winter_w * 0.02
 
@@ -460,26 +459,30 @@ class Scene:
         yy, xx = self.yy, self.xx
 
         # ------------------------------------------------------------------
-        # 1. Sky, Radiant 8K Sun Core + Corona & Distant Pine Horizon
+        # 1. Sky, Storm Clouds (Rain), Soft Sun Glow & Pine Horizon
         # ------------------------------------------------------------------
         sky_t = np.clip(yy / self.horizon, 0.0, 1.0)[..., None]
         sky_col = blend(w, SKY_TOP) * (1.0 - sky_t) + blend(w, SKY_HOR) * sky_t
 
-        sun_r = np.sqrt(((xx - 76.0) / 44.0) ** 2 + ((yy - 27.0) / 22.0) ** 2)
-        sun_core_r = np.hypot((xx - 76.0) / 14.0, (yy - 25.0) / 10.0)
-        sun_strength = 0.92 * (1.0 - rain_w * 0.68)
-        sun_glow = (
-            np.exp(-sun_r * 1.55) * sun_strength + np.exp(-sun_core_r * 1.4) * (0.58 * (1.0 - rain_w * 0.85))
-        )[..., None] * blend(w, SUN_COL)
+        # Soft storm cloud bands during Rain season
+        if rain_w > 0.05:
+            cloud_dark = np.array([0.07, 0.10, 0.14], dtype=np.float32)
+            cloud_mask = smoothstep((self.cloud_tex - 0.42) / 0.28) * (1.0 - sky_t[..., 0] * 0.6)
+            sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.55 * rain_w) + cloud_dark * (cloud_mask[..., None] * 0.55 * rain_w)
 
-        mist = self.mist_tex[..., None] * (0.09 + 0.14 * rain_w) * (1.0 - sky_t)
+        # Balanced sun glow (never blows out the swing!)
+        sun_r = np.sqrt(((xx - 84.0) / 44.0) ** 2 + ((yy - 30.0) / 22.0) ** 2)
+        sun_strength = 0.62 * (1.0 - rain_w * 0.85)
+        sun_glow = np.exp(-sun_r * 1.65)[..., None] * blend(w, SUN_COL) * sun_strength
+
+        mist = self.mist_tex[..., None] * (0.08 + 0.12 * rain_w) * (1.0 - sky_t)
         sky_col = sky_col + sun_glow + mist
 
         img[self.is_sky] = sky_col[self.is_sky]
         img[self.is_pine] = blend(w, PINE_COL) * (0.85 - 0.15 * rain_w) + sky_col[self.is_pine] * (0.15 + 0.15 * rain_w)
 
         # ------------------------------------------------------------------
-        # 2. Rippling Lake + Mirrored Reflection + HDR Sun-Path & Sparkles
+        # 2. Rippling Lake + Mirrored Reflection + Shimmering Sun-Path
         # ------------------------------------------------------------------
         depth = np.clip((yy - self.horizon) / np.maximum(self.shore_2d - self.horizon, 1.0), 0.0, 1.0)
         water_base = blend(w, WATER_FAR) * (1.0 - depth[..., None]) + blend(w, WATER_NEAR) * depth[..., None]
@@ -489,32 +492,32 @@ class Scene:
         ref_x = np.clip(xx.astype(int) + wave_dx, 0, W - 1)
         reflected = sky_col[ref_y, ref_x]
 
-        water_col = water_base * 0.58 + reflected * 0.42
+        water_col = water_base * 0.60 + reflected * 0.40
 
-        sun_path = np.exp(-((xx - 66.0) / 21.0) ** 2 - ((yy - 73.0) / 12.0) ** 2)
+        sun_path = np.exp(-((xx - 72.0) / 22.0) ** 2 - ((yy - 73.0) / 12.0) ** 2)
         w1 = np.sin(yy * 1.35 - TAU * t / 2.5 + np.sin(xx * 0.22 + TAU * t / 5.0) * 1.8)
         w2 = np.cos(xx * 0.38 + yy * 2.1 + TAU * t / 3.3333)
         w3 = np.sin(xx * 0.62 - yy * 0.9 + TAU * t / 2.0)
-        glint = smoothstep((w1 * 0.45 + w2 * 0.35 + w3 * 0.20 - 0.55) / 0.22) * np.exp(-((xx - 66.0) / 48.0) ** 2)
-        glint_vis = max(0.0, 1.0 - rain_w * 0.80 - winter_w * 0.55)
-        water_col += (glint * 0.78 + sun_path * (0.48 + 0.38 * glint))[..., None] * blend(w, SUN_COL) * glint_vis
+        glint = smoothstep((w1 * 0.45 + w2 * 0.35 + w3 * 0.20 - 0.56) / 0.22) * np.exp(-((xx - 72.0) / 48.0) ** 2)
+        glint_vis = max(0.0, 1.0 - rain_w * 0.88 - winter_w * 0.55)
+        water_col += (glint * 0.68 + sun_path * (0.28 + 0.30 * glint))[..., None] * blend(w, SUN_COL) * glint_vis
 
         img[self.is_water] = water_col[self.is_water]
 
         # Crisp twinkling star-sparkles on water
-        sp_vis = max(0.0, 1.0 - rain_w * 0.85 - winter_w * 0.35)
+        sp_vis = max(0.0, 1.0 - rain_w * 0.90 - winter_w * 0.35)
         if sp_vis > 0.05:
             for i in range(self.n_sparkles):
                 sx, sy = int(self.sp_x[i]), int(self.sp_y[i])
                 if self.is_water[sy, sx]:
                     twinkle = max(0.0, np.sin(TAU * t * self.sp_freq[i] / T_CYCLE + self.sp_phase[i])) ** 6
                     if twinkle > 0.18:
-                        sp_col = blend(w, SUN_COL) * (twinkle * sp_vis * 1.25)
-                        img[sy, sx] = np.clip(img[sy, sx] + sp_col, 0.0, 1.45)
-                        if twinkle > 0.80 and 1 <= sx < W - 1 and 1 <= sy < H - 1:
-                            flare = sp_col * 0.48
-                            img[sy, sx - 1] = np.clip(img[sy, sx - 1] + flare, 0.0, 1.25)
-                            img[sy, sx + 1] = np.clip(img[sy, sx + 1] + flare, 0.0, 1.25)
+                        sp_col = blend(w, SUN_COL) * (twinkle * sp_vis * 1.15)
+                        img[sy, sx] = np.clip(img[sy, sx] + sp_col, 0.0, 1.35)
+                        if twinkle > 0.82 and 1 <= sx < W - 1 and 1 <= sy < H - 1:
+                            flare = sp_col * 0.45
+                            img[sy, sx - 1] = np.clip(img[sy, sx - 1] + flare, 0.0, 1.2)
+                            img[sy, sx + 1] = np.clip(img[sy, sx + 1] + flare, 0.0, 1.2)
 
         # ------------------------------------------------------------------
         # 3. Grassy Foreground Bank + Wildflowers (Spring) + Sunlit Clearing
@@ -523,19 +526,18 @@ class Scene:
         grass_sh = blend(w, GRASS_SHADE)
         blades = 0.76 + 0.36 * self.blades_tex
 
-        shadow_x = smoothstep((xx - (74.0 - (yy - 90.0) * 0.65)) / 42.0)
+        shadow_x = smoothstep((xx - (78.0 - (yy - 90.0) * 0.65)) / 42.0)
         dapple = smoothstep((self.dapple_tex + 0.22 - shadow_x * 0.60) / 0.25)
         lit_mask = np.clip(dapple * (1.0 - 0.75 * shadow_x), 0.0, 1.0)[..., None]
 
         grass_col = (grass_lit * lit_mask + grass_sh * (1.0 - lit_mask)) * blades[..., None]
-        clearing = np.exp(-((xx - 44.0) / 28.0) ** 2 - ((yy - 104.0) / 16.0) ** 2) * (1.0 - rain_w * 0.80 - winter_w * 0.5)
-        grass_col += clearing[..., None] * blend(w, SUN_COL) * 0.32
+        clearing = np.exp(-((xx - 48.0) / 28.0) ** 2 - ((yy - 104.0) / 16.0) ** 2) * (1.0 - rain_w * 0.85 - winter_w * 0.5)
+        grass_col += clearing[..., None] * blend(w, SUN_COL) * 0.24
 
         edge = (yy - self.shore_2d) < 1.8
         grass_col[edge] *= 0.60
         img[self.is_grass] = grass_col[self.is_grass]
 
-        # Spring wildflowers (3-4px blossom clusters)
         if spring_w > 0.05:
             a = spring_w * 0.92
             for fx, fy, pcol, ccol in self.flowers:
@@ -571,59 +573,60 @@ class Scene:
                         img[fy, fx - int(way)] = [0.22, 0.32, 0.35]
 
         if rain_w > 0.05:
-            splash_col = np.array([0.75, 0.88, 0.96], dtype=np.float32)
+            splash_col = np.array([0.78, 0.90, 0.98], dtype=np.float32)
             for i in range(self.n_drops):
-                u = (t * 1.6 / T_CYCLE + self.drop_phase[i]) % 1.0
+                u = (t * 1.8 / T_CYCLE + self.drop_phase[i]) % 1.0
                 dx, dy = int(round(self.drop_x[i])), int(round(self.drop_y[i]))
-                if u < 0.22 and 1 <= dx < W - 1 and 1 <= dy < H - 1 and self.is_water[dy, dx]:
-                    sc = rain_w * 0.85
+                if u < 0.18 and 1 <= dx < W - 1 and 1 <= dy < H - 1 and self.is_water[dy, dx]:
+                    sc = rain_w * 0.88
                     img[dy, dx] = img[dy, dx] * (1.0 - sc) + splash_col * sc
-                    img[dy - 1, dx] = img[dy - 1, dx] * (1.0 - sc * 0.6) + splash_col * (sc * 0.6)
-                r = 1.0 + u * 5.5
-                ring = np.abs(np.hypot((xx - self.drop_x[i]) / r, (yy - self.drop_y[i]) / (r * 0.34)) - 1.0) < (0.55 / max(r, 1.0))
+                    img[dy - 1, dx] = img[dy - 1, dx] * (1.0 - sc * 0.65) + splash_col * (sc * 0.65)
+                r = 0.8 + u * 5.0
+                ring = np.abs(np.hypot((xx - self.drop_x[i]) / r, (yy - self.drop_y[i]) / (r * 0.34)) - 1.0) < (0.50 / max(r, 0.9))
                 ring &= self.is_water
-                fade = (1.0 - u) * 0.50 * rain_w
+                fade = (1.0 - u) * 0.55 * rain_w
                 img[ring] = img[ring] * (1.0 - fade) + splash_col * fade
 
         # ------------------------------------------------------------------
-        # 5. Volumetric Cinematic Sunshine (God Rays + Golden Dust Motes)
+        # 5. Subtle Volumetric Sunshine (Soft God Rays + Pollen Motes)
         # ------------------------------------------------------------------
-        beam_strength = summer_w * 0.95 + spring_w * 0.80 + rain_w * 0.05 + autumn_w * 0.62 + winter_w * 0.22
+        beam_strength = summer_w * 0.42 + spring_w * 0.34 + rain_w * 0.0 + autumn_w * 0.32 + winter_w * 0.12
         if beam_strength > 0.03:
-            ang = (xx - 74.0) / np.maximum(yy + 26.0, 1.0)
-            b1 = 0.5 + 0.5 * np.sin(ang * 10.0 + 0.6)
-            b2 = 0.5 + 0.5 * np.sin(ang * 17.0 + wd * 0.12)
+            ang = (xx - 84.0) / np.maximum(yy + 28.0, 1.0)
+            b1 = 0.5 + 0.5 * np.sin(ang * 9.0 + 0.6)
+            b2 = 0.5 + 0.5 * np.sin(ang * 15.0 + wd * 0.10)
+            # Keep center over swing slightly softer so swing ropes stay crystal clear
+            swing_clear = 1.0 - 0.35 * np.exp(-((xx - 100.0) / 14.0) ** 2)
             beam = (
-                smoothstep((b1 * 0.65 + b2 * 0.35 - 0.36) / 0.44)
-                * smoothstep((yy - 16.0) / 20.0)
+                smoothstep((b1 * 0.65 + b2 * 0.35 - 0.35) / 0.48)
+                * smoothstep((yy - 18.0) / 22.0)
                 * (1.0 - smoothstep((yy - 96.0) / 28.0))
+                * swing_clear
             )
             img += beam[..., None] * blend(w, BEAM_COL) * beam_strength
 
-            # Floating golden dust/pollen motes catching the sunbeams
-            mote_vis = max(0.0, 1.0 - rain_w * 0.9 - winter_w * 0.7) * beam_strength
-            if mote_vis > 0.15:
+            mote_vis = max(0.0, 1.0 - rain_w - winter_w * 0.7) * beam_strength
+            if mote_vis > 0.10:
                 m_col = blend(w, SUN_COL)
                 for i in range(self.n_motes):
                     ph = (t / T_CYCLE) * TAU + self.mote_phase[i]
                     mx = int(round(self.mote_x0[i] + np.sin(ph) * 3.5))
                     my = int(round(self.mote_y0[i] + np.cos(ph * 0.7) * 2.5))
                     if 0 <= mx < W and 0 <= my < H:
-                        glow = (0.4 + 0.6 * max(0.0, np.sin(ph * 2.0))) * mote_vis * 0.55
-                        img[my, mx] = np.clip(img[my, mx] + m_col * glow, 0.0, 1.3)
+                        glow = (0.4 + 0.6 * max(0.0, np.sin(ph * 2.0))) * mote_vis * 0.75
+                        img[my, mx] = np.clip(img[my, mx] + m_col * glow, 0.0, 1.25)
 
         # ------------------------------------------------------------------
-        # 6. Detailed Gnarled Trunk, Branches, Rim Light & Snow Caps
+        # 6. Realistic Tree Trunk, Branches, Rim Light & Snow Caps
         # ------------------------------------------------------------------
-        bark = np.array([0.05, 0.03, 0.02], dtype=np.float32)
+        bark = np.array([0.06, 0.035, 0.025], dtype=np.float32)
         bark_hi = np.array([0.21, 0.13, 0.08], dtype=np.float32)
         bark_t = np.clip(self.bark_ridge * 0.75 + self.bark_fissure * 0.25, 0.0, 1.0)[..., None]
         tree_col = bark * (1.0 - bark_t) + bark_hi * bark_t
 
-        # Warm golden rim-light on left trunk edge & underside of overhanging boughs
-        sun_rim_col = blend(w, SUN_COL) * (0.24 * (1.0 - rain_w * 0.75))
+        sun_rim_col = blend(w, SUN_COL) * (0.20 * (1.0 - rain_w * 0.80))
         tree_col[self.tree_rim] += sun_rim_col
-        tree_col[self.limb_rim] += sun_rim_col * 0.75
+        tree_col[self.limb_rim] += sun_rim_col * 0.70
 
         tree_all = self.trunk_mask | self.branch_mask
         img[tree_all] = np.clip(tree_col[tree_all], 0.0, 1.0)
@@ -635,10 +638,11 @@ class Scene:
             )
 
         # ------------------------------------------------------------------
-        # 7. Hero Two-Rope Wooden Swing
+        # 7. Crisp Two-Rope Wooden Swing (High-Contrast Against Sun/Water)
         # ------------------------------------------------------------------
         th = 0.068 * np.sin(TAU * t / 5.0)
-        rope_col = np.array([0.88, 0.80, 0.60], dtype=np.float32)
+        rope_col = np.array([0.52, 0.36, 0.20], dtype=np.float32)
+        rope_hi = np.array([0.90, 0.80, 0.56], dtype=np.float32)
         ends = []
         for rx in self.ropes_x:
             ky = self.knot_y(rx)
@@ -652,17 +656,19 @@ class Scene:
                 px = int(round(rx + (ex - rx) * u))
                 py = int(round(ky + (ey - ky) * u))
                 if 0 <= px < W and 0 <= py < H:
-                    img[py, px] = img[py, px] * 0.20 + rope_col * 0.80
+                    img[py, px] = rope_hi if (py % 2 == 0) else rope_col
+                    if px + 1 < W:
+                        img[py, px + 1] = img[py, px + 1] * 0.55 + np.array([0.16, 0.10, 0.06], dtype=np.float32) * 0.45
 
         (x0_s, y0_s), (x1_s, y1_s) = ends
         sx0 = max(0, int(round(min(x0_s, x1_s))) - 2)
         sx1 = min(W - 1, int(round(max(x0_s, x1_s))) + 2)
         sy = int(np.clip(round(0.5 * (y0_s + y1_s)), 0, H - 2))
-        img[sy, sx0 : sx1 + 1] = [0.68, 0.50, 0.30] if winter_w < 0.5 else [0.88, 0.92, 0.98]
-        img[sy + 1, sx0 : sx1 + 1] = [0.24, 0.14, 0.08]
+        img[sy, sx0 : sx1 + 1] = [0.68, 0.48, 0.28] if winter_w < 0.5 else [0.88, 0.92, 0.98]
+        img[sy + 1, sx0 : sx1 + 1] = [0.20, 0.11, 0.06]
 
         # ------------------------------------------------------------------
-        # 8. Dense Clustered Canopy Foliage & Organic Willow Vines
+        # 8. Full Tree Canopy Foliage & Organic Willow Vines
         # ------------------------------------------------------------------
         if leaf_cover > 0.02:
             c_dark = blend(w, LEAF_DARK)
@@ -674,7 +680,7 @@ class Scene:
                 c_dark * (1.0 - sh * 2.0) + c_mid * (sh * 2.0),
                 c_mid * (1.0 - (sh - 0.5) * 2.0) + c_bri * ((sh - 0.5) * 2.0),
             )
-            alpha = (self.canopy_density * leaf_cover)[..., None] * 0.96
+            alpha = (self.canopy_density * leaf_cover)[..., None] * 0.97
             img = img * (1.0 - alpha) + fol_col * alpha
 
         tendril_mid = blend(w, LEAF_MID)
@@ -694,7 +700,7 @@ class Scene:
                     img[py, px] = img[py, px] * (1.0 - tendril_alpha) + tcol * tendril_alpha
 
         # ------------------------------------------------------------------
-        # 9. Seasonal Particles (Butterflies in Spring+Summer, Petals, Rain, Leaves, Snow)
+        # 9. Seasonal Particles (Butterflies, Petals, Realistic Rain, Leaves, Snow)
         # ------------------------------------------------------------------
         bf_vis = max(spring_w, summer_w)
         if bf_vis > 0.05:
@@ -704,7 +710,6 @@ class Scene:
                 by = int(round(self.bf_y0[i] + np.cos(ph * 3.0 + i) * 5.0))
                 if 0 <= bx < W and 0 <= by < H:
                     flap = 0.65 + 0.35 * np.sin(ph * 8.0)
-                    # Golden-yellow in Summer, pastel sakura/sky-blue/gold in Spring
                     if spring_w > summer_w and i % 2 == 0:
                         bcol = np.array([1.0, 0.78, 0.92], dtype=np.float32) * flap
                     else:
@@ -720,20 +725,21 @@ class Scene:
                 img[py, px] = img[py, px] * (1.0 - spring_w * 0.9) + pcol * (spring_w * 0.9)
 
         if rain_w > 0.05:
-            mist_veil = np.array([0.38, 0.46, 0.54], dtype=np.float32)
-            img = img * (1.0 - 0.14 * rain_w) + mist_veil * (0.14 * rain_w)
-            rcol = np.array([0.74, 0.86, 0.94], dtype=np.float32)
+            # Atmospheric rain-mist veil
+            mist_veil = np.array([0.28, 0.36, 0.44], dtype=np.float32)
+            img = img * (1.0 - 0.16 * rain_w) + mist_veil * (0.16 * rain_w)
+            rcol = np.array([0.78, 0.88, 0.96], dtype=np.float32)
             for i in range(self.n_rain):
                 u = (t * self.rain_speed[i] / T_CYCLE + self.rain_phase[i]) % 1.0
-                rx0 = self.rain_x0[i] - u * 30.0
-                ry0 = u * (H + 12.0) - 6.0
+                rx0 = self.rain_x0[i] - u * 22.0
+                ry0 = u * (H + 22.0) - 18.0
                 L = int(self.rain_len[i])
                 ra = rain_w * float(self.rain_alpha[i])
                 for s in range(L):
-                    px = int(round(rx0 - s * 0.28))
+                    px = int(round(rx0 - s * 0.18))
                     py = int(round(ry0 + s))
                     if 0 <= px < W and 0 <= py < H:
-                        fade = ra * (0.35 + 0.65 * (s / max(L - 1, 1)))
+                        fade = ra * (s / max(L - 1, 1)) ** 1.4
                         img[py, px] = img[py, px] * (1.0 - fade) + rcol * fade
 
         if autumn_w > 0.05:
@@ -754,9 +760,9 @@ class Scene:
                 img[sy, sx] = img[sy, sx] * (1.0 - winter_w * 0.92) + np.array([0.96, 0.98, 1.0], dtype=np.float32) * (winter_w * 0.92)
 
         # ------------------------------------------------------------------
-        # 10. Post-Processing: 4x Nearest -> Luminous LED Dot-Matrix -> 8K HDR Bloom
+        # 10. Post-Processing: 4x Nearest -> LED Dot-Matrix -> Balanced Bloom
         # ------------------------------------------------------------------
-        hdr_shine = np.clip(img - 0.52, 0.0, 1.0)
+        hdr_shine = np.clip(img - 0.62, 0.0, 1.0)
         base_im = Image.fromarray((np.clip(img, 0.0, 1.0) * 255.0).astype(np.uint8), mode="RGB")
 
         led_hi = np.asarray(base_im.resize((OUT_W, OUT_H), Image.Resampling.NEAREST), dtype=np.float32) / 255.0
@@ -765,15 +771,15 @@ class Scene:
         shine_im = Image.fromarray((hdr_shine * 255.0).astype(np.uint8), mode="RGB").resize(
             (OUT_W, OUT_H), Image.Resampling.BILINEAR
         )
-        bloom_tight = np.asarray(shine_im.filter(ImageFilter.GaussianBlur(radius=3.5)), dtype=np.float32) / 255.0
-        bloom_wide = np.asarray(shine_im.filter(ImageFilter.GaussianBlur(radius=13.0)), dtype=np.float32) / 255.0
+        bloom_tight = np.asarray(shine_im.filter(ImageFilter.GaussianBlur(radius=3.0)), dtype=np.float32) / 255.0
+        bloom_wide = np.asarray(shine_im.filter(ImageFilter.GaussianBlur(radius=10.0)), dtype=np.float32) / 255.0
         haze_wide = np.asarray(
-            base_im.resize((OUT_W, OUT_H), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(radius=7.0)),
+            base_im.resize((OUT_W, OUT_H), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(radius=6.0)),
             dtype=np.float32,
         ) / 255.0
 
         final_rgb = np.clip(
-            led_hi * 0.94 + haze_wide * 0.12 + bloom_tight * 0.48 + bloom_wide * 0.34,
+            led_hi * 0.95 + haze_wide * 0.10 + bloom_tight * 0.36 + bloom_wide * 0.24,
             0.0,
             1.0,
         )
@@ -801,7 +807,7 @@ def main() -> None:
         rgb = scene.render_frame(t)
         im = Image.fromarray(rgb, mode="RGB")
         if kf_dir and i in key_indices:
-            im.save(kf_dir / f"v3_season_{i:03d}.png")
+            im.save(kf_dir / f"v4_season_{i:03d}.png")
         frames_pil.append(im)
 
     frames_pil[0].save(
