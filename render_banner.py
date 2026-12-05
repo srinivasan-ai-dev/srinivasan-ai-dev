@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural 5-season lakeside LED-matrix banner renderer (200x125 -> 800x500 WebP)."""
+"""Procedural 5-season lakeside LED-matrix banner renderer (200x108 -> 800x432 WebP)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-W, H = 200, 125
+W, H = 200, 108
 SCALE = 4
 OUT_W, OUT_H = W * SCALE, H * SCALE
 T_CYCLE = 20.0
@@ -302,27 +302,35 @@ class Scene:
         self.drop_y = rng.uniform(self.horizon + 2.0, 88.0, self.n_drops)
         self.drop_phase = rng.uniform(0.0, 1.0, self.n_drops)
 
-        # Butterflies (active in both Summer and Spring)
-        self.n_butterflies = 14
-        self.bf_x0 = rng.uniform(16.0, 155.0, self.n_butterflies)
-        self.bf_y0 = rng.uniform(56.0, 110.0, self.n_butterflies)
+        # Butterflies (abundant in Summer, gentle in Spring)
+        self.n_butterflies = 26
+        self.bf_x0 = rng.uniform(14.0, 165.0, self.n_butterflies)
+        self.bf_y0 = rng.uniform(46.0, H - 5.0, self.n_butterflies)
         self.bf_phase = rng.uniform(0.0, 1.0, self.n_butterflies)
 
+        # Swimming fish gliding beneath the lake surface (Spring, Summer, Autumn)
+        self.swim_fish = [
+            (38.0, 66.0, 1.0, 0.0),
+            (118.0, 72.0, -1.0, 0.35),
+            (72.0, 80.0, 1.0, 0.68),
+            (142.0, 63.0, -1.0, 0.18),
+        ]
+
         # Floating golden dust/pollen motes inside sunbeams
-        self.n_motes = 36
+        self.n_motes = 44
         self.mote_x0 = rng.uniform(28.0, 132.0, self.n_motes)
-        self.mote_y0 = rng.uniform(20.0, 105.0, self.n_motes)
+        self.mote_y0 = rng.uniform(18.0, H - 8.0, self.n_motes)
         self.mote_phase = rng.uniform(0.0, TAU, self.n_motes)
 
         # Twinkling star-sparkles on water
-        self.n_sparkles = 105
+        self.n_sparkles = 115
         self.sp_x = rng.integers(4, W - 4, self.n_sparkles)
         self.sp_y = rng.integers(int(self.horizon) + 2, 88, self.n_sparkles)
         self.sp_phase = rng.uniform(0.0, TAU, self.n_sparkles)
         self.sp_freq = rng.choice([2, 3, 4], self.n_sparkles)
 
-        # Fish jumps inside 20s cycle
-        self.jumps = [(1.8, 56.0, 72.0, 1.0), (6.5, 132.0, 76.0, -1.0)]
+        # Playful leaping fish arcs in Spring & Summer
+        self.jumps = [(1.6, 54.0, 72.0, 1.0), (5.2, 128.0, 76.0, -1.0), (7.4, 84.0, 68.0, 1.0)]
 
     def _build_tree(self):
         yy, xx = self.yy, self.xx
@@ -421,14 +429,23 @@ class Scene:
             d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
             dist = np.maximum(dist, np.clip(1.0 - d, 0.0, 1.0))
 
+        # Cover branches completely with lush leaves during leafy seasons
+        branch_halo = np.zeros((H, W), dtype=np.float32)
+        b_pad = self.branch_mask.astype(np.float32)
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                if dx * dx + dy * dy <= 10:
+                    branch_halo = np.maximum(branch_halo, np.roll(np.roll(b_pad, dy, axis=0), dx, axis=1))
+        branch_halo *= (yy < 36.0)
+
         # Full, rich foliage with lacy edges & deep interior shadows
         leaf_clump = fbm(606, xx * 0.28, yy * 0.34, 3)
         leaf_micro = value_noise_2d(607, xx * 1.0, yy * 1.0)
-        density = smoothstep((dist * 0.94 + leaf_clump * 0.42 + leaf_micro * 0.20 - 0.35) / 0.20)
+        density = smoothstep((np.maximum(dist * 0.96, branch_halo * 0.88) + leaf_clump * 0.42 + leaf_micro * 0.20 - 0.33) / 0.20)
 
-        # Gentle arched sky-opening around the swing (keeps upper canopy dense!)
-        gap = np.exp(-((xx - 88.0) / 15.0) ** 2 - ((yy - 29.0) / 6.5) ** 2)
-        density = np.clip(density * (1.0 - 0.48 * gap), 0.0, 1.0)
+        # Keep swing knot anchored cleanly while keeping upper canopy lush
+        gap = np.exp(-((xx - 88.0) / 13.0) ** 2 - ((yy - 30.0) / 5.5) ** 2)
+        density = np.clip(density * (1.0 - 0.35 * gap), 0.0, 1.0)
 
         sun_rim = np.exp(-((xx - 84.0) / 44.0) ** 2 - ((yy - 22.0) / 17.0) ** 2)
         shade = np.clip(
@@ -474,10 +491,15 @@ class Scene:
             cloud_lit = blend(w, SUN_COL) * 0.35 + blend(w, SKY_HOR) * 0.65
             sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.22) + cloud_lit * (cloud_mask[..., None] * 0.22)
 
-        # Balanced sun glow (never blows out the swing!)
-        sun_r = np.sqrt(((xx - 84.0) / 44.0) ** 2 + ((yy - 30.0) / 22.0) ** 2)
-        sun_strength = 0.62 * (1.0 - rain_w * 0.85)
-        sun_glow = np.exp(-sun_r * 1.65)[..., None] * blend(w, SUN_COL) * sun_strength
+        # Soulful, dreamy golden-honey sunshine glow (warm, luminous, never harsh white)
+        sun_r = np.sqrt(((xx - 84.0) / 48.0) ** 2 + ((yy - 29.0) / 24.0) ** 2)
+        sun_core_r = np.hypot((xx - 84.0) / 16.0, (yy - 27.0) / 11.0)
+        sun_strength = 0.68 * (1.0 - rain_w * 0.85)
+        warm_gold = np.array([1.00, 0.90, 0.58], dtype=np.float32)
+        sun_glow = (
+            np.exp(-sun_r * 1.50)[..., None] * blend(w, SUN_COL) * sun_strength
+            + np.exp(-sun_core_r * 1.55)[..., None] * warm_gold * (0.34 * (1.0 - rain_w * 0.9))
+        )
 
         mist = self.mist_tex[..., None] * (0.08 + 0.12 * rain_w) * (1.0 - sky_t)
         sky_col = sky_col + sun_glow + mist
@@ -498,13 +520,14 @@ class Scene:
 
         water_col = water_base * 0.60 + reflected * 0.40
 
-        sun_path = np.exp(-((xx - 72.0) / 22.0) ** 2 - ((yy - 73.0) / 12.0) ** 2)
+        sun_path = np.exp(-((xx - 76.0) / 24.0) ** 2 - ((yy - 73.0) / 14.0) ** 2)
         w1 = np.sin(yy * 1.35 - TAU * t / 2.5 + np.sin(xx * 0.22 + TAU * t / 5.0) * 1.8)
         w2 = np.cos(xx * 0.38 + yy * 2.1 + TAU * t / 3.3333)
         w3 = np.sin(xx * 0.62 - yy * 0.9 + TAU * t / 2.0)
-        glint = smoothstep((w1 * 0.45 + w2 * 0.35 + w3 * 0.20 - 0.56) / 0.22) * np.exp(-((xx - 72.0) / 48.0) ** 2)
+        glint = smoothstep((w1 * 0.45 + w2 * 0.35 + w3 * 0.20 - 0.54) / 0.22) * np.exp(-((xx - 76.0) / 54.0) ** 2)
         glint_vis = max(0.0, 1.0 - rain_w * 0.88 - winter_w * 0.55)
-        water_col += (glint * 0.68 + sun_path * (0.28 + 0.30 * glint))[..., None] * blend(w, SUN_COL) * glint_vis
+        divine_gold = blend(w, SUN_COL) * 0.72 + np.array([1.00, 0.88, 0.52], dtype=np.float32) * 0.28
+        water_col += (glint * 0.76 + sun_path * (0.34 + 0.36 * glint))[..., None] * divine_gold * glint_vis
 
         img[self.is_water] = water_col[self.is_water]
 
@@ -552,29 +575,45 @@ class Scene:
                         img[py, px] = img[py, px] * (1.0 - a * 0.85) + pcol * (a * 0.85)
 
         # ------------------------------------------------------------------
-        # 4. Leaping Fish & Raindrop Ripples + Splash Crowns
+        # 4. Swimming Fish (Spring/Summer/Autumn), Leaping Fish & Rain Ripples
         # ------------------------------------------------------------------
-        t_leap = 0.9
-        for t0, x0, y0, way in self.jumps:
-            age = (t - t0) % T_CYCLE
-            if age <= t_leap + 1.4:
-                x1 = x0 + way * 16.0
-                for at, sx in ((0.0, x0), (t_leap, x1)):
-                    a = age - at
-                    if 0.0 <= a < 1.35:
-                        u = a / 1.35
-                        r = 1.8 + u * 12.0
-                        ring = np.abs(np.hypot((xx - sx) / r, (yy - y0) / (r * 0.35)) - 1.0) < (0.7 / r)
-                        ring &= self.is_water
-                        fade = (1.0 - u) * 0.75
-                        img[ring] = img[ring] * (1.0 - fade) + np.array([0.85, 0.96, 0.94], dtype=np.float32) * fade
-                if 0.0 <= age < t_leap:
-                    p = age / t_leap
-                    fx = int(round(x0 + way * 16.0 * p))
-                    fy = int(round(y0 - 4.0 * 8.5 * p * (1.0 - p)))
-                    if 1 <= fx < W - 1 and 1 <= fy < H - 1:
-                        img[fy, fx] = [0.15, 0.22, 0.25]
-                        img[fy, fx - int(way)] = [0.22, 0.32, 0.35]
+        swim_vis = max(0.0, spring_w + summer_w + autumn_w * 0.85)
+        if swim_vis > 0.05:
+            fish_body = np.array([0.08, 0.20, 0.24], dtype=np.float32)
+            fish_koi = np.array([0.92, 0.48, 0.22], dtype=np.float32)
+            for idx, (fx0, fy0, way, ph) in enumerate(self.swim_fish):
+                u = (t / T_CYCLE + ph) % 1.0
+                fx = int(round((fx0 + way * u * 36.0) % (W - 32))) + 8
+                fy = int(round(fy0 + np.sin(u * TAU * 2.0 + idx) * 1.8))
+                if 3 <= fx < W - 3 and int(self.horizon) + 2 <= fy < int(self.shore[fx]) - 2:
+                    fcol = fish_koi if idx % 2 == 1 else fish_body
+                    img[fy, fx] = img[fy, fx] * (1.0 - swim_vis * 0.75) + fcol * (swim_vis * 0.75)
+                    img[fy, fx - int(way)] = img[fy, fx - int(way)] * (1.0 - swim_vis * 0.65) + fcol * (swim_vis * 0.65)
+                    img[fy, fx - 2 * int(way)] = img[fy, fx - 2 * int(way)] * (1.0 - swim_vis * 0.45) + fcol * (swim_vis * 0.45)
+
+        fish_jump_vis = max(summer_w, spring_w)
+        if fish_jump_vis > 0.05:
+            t_leap = 0.9
+            for t0, x0, y0, way in self.jumps:
+                age = (t - t0) % T_CYCLE
+                if age <= t_leap + 1.4:
+                    x1 = x0 + way * 16.0
+                    for at, sx in ((0.0, x0), (t_leap, x1)):
+                        a = age - at
+                        if 0.0 <= a < 1.35:
+                            u = a / 1.35
+                            r = 1.8 + u * 12.0
+                            ring = np.abs(np.hypot((xx - sx) / r, (yy - y0) / (r * 0.35)) - 1.0) < (0.7 / r)
+                            ring &= self.is_water
+                            fade = (1.0 - u) * 0.75 * fish_jump_vis
+                            img[ring] = img[ring] * (1.0 - fade) + np.array([0.85, 0.96, 0.94], dtype=np.float32) * fade
+                    if 0.0 <= age < t_leap:
+                        p = age / t_leap
+                        fx = int(round(x0 + way * 16.0 * p))
+                        fy = int(round(y0 - 4.0 * 8.5 * p * (1.0 - p)))
+                        if 1 <= fx < W - 1 and 1 <= fy < H - 1:
+                            img[fy, fx] = [0.15, 0.22, 0.25]
+                            img[fy, fx - int(way)] = [0.22, 0.32, 0.35]
 
         if rain_w > 0.05:
             splash_col = np.array([0.78, 0.90, 0.98], dtype=np.float32)
@@ -592,22 +631,23 @@ class Scene:
                 img[ring] = img[ring] * (1.0 - fade) + splash_col * fade
 
         # ------------------------------------------------------------------
-        # 5. Subtle Volumetric Sunshine (Soft God Rays + Pollen Motes)
+        # 5. Soulful, Dreamy Volumetric Sunshine (Detailed God Rays + Motes)
         # ------------------------------------------------------------------
-        beam_strength = summer_w * 0.42 + spring_w * 0.34 + rain_w * 0.0 + autumn_w * 0.32 + winter_w * 0.12
+        beam_strength = summer_w * 0.62 + spring_w * 0.48 + rain_w * 0.0 + autumn_w * 0.44 + winter_w * 0.16
         if beam_strength > 0.03:
-            ang = (xx - 84.0) / np.maximum(yy + 28.0, 1.0)
-            b1 = 0.5 + 0.5 * np.sin(ang * 9.0 + 0.6)
-            b2 = 0.5 + 0.5 * np.sin(ang * 15.0 + wd * 0.10)
-            # Keep center over swing slightly softer so swing ropes stay crystal clear
-            swing_clear = 1.0 - 0.35 * np.exp(-((xx - 100.0) / 14.0) ** 2)
+            ang = (xx - 84.0) / np.maximum(yy + 24.0, 1.0)
+            b1 = 0.5 + 0.5 * np.sin(ang * 11.0 + 0.5)
+            b2 = 0.5 + 0.5 * np.sin(ang * 19.0 + wd * 0.12)
+            b3 = 0.5 + 0.5 * np.sin(ang * 31.0 - wd * 0.08)
+            swing_clear = 1.0 - 0.30 * np.exp(-((xx - 100.0) / 12.0) ** 2)
             beam = (
-                smoothstep((b1 * 0.65 + b2 * 0.35 - 0.35) / 0.48)
-                * smoothstep((yy - 18.0) / 22.0)
-                * (1.0 - smoothstep((yy - 96.0) / 28.0))
+                smoothstep((b1 * 0.50 + b2 * 0.32 + b3 * 0.18 - 0.34) / 0.44)
+                * smoothstep((yy - 16.0) / 18.0)
+                * (1.0 - smoothstep((yy - 88.0) / 22.0))
                 * swing_clear
             )
-            img += beam[..., None] * blend(w, BEAM_COL) * beam_strength
+            dreamy_ray_col = blend(w, BEAM_COL) * 0.75 + np.array([0.45, 0.38, 0.20], dtype=np.float32) * 0.25
+            img += beam[..., None] * dreamy_ray_col * beam_strength
 
             mote_vis = max(0.0, 1.0 - rain_w - winter_w * 0.7) * beam_strength
             if mote_vis > 0.10:
@@ -703,9 +743,10 @@ class Scene:
         # ------------------------------------------------------------------
         # 9. Seasonal Particles (Butterflies, Petals, Realistic Rain, Leaves, Snow)
         # ------------------------------------------------------------------
-        bf_vis = max(spring_w, summer_w)
+        bf_vis = max(spring_w * 0.75, summer_w)
         if bf_vis > 0.05:
-            for i in range(self.n_butterflies):
+            active_bf = self.n_butterflies if summer_w >= spring_w else 12
+            for i in range(active_bf):
                 ph = (t / T_CYCLE + self.bf_phase[i]) * TAU
                 bx = int(round(self.bf_x0[i] + np.sin(ph * 2.0 + i) * 8.0))
                 by = int(round(self.bf_y0[i] + np.cos(ph * 3.0 + i) * 5.0))
@@ -713,8 +754,10 @@ class Scene:
                     flap = 0.65 + 0.35 * np.sin(ph * 8.0)
                     if spring_w > summer_w and i % 2 == 0:
                         bcol = np.array([1.0, 0.78, 0.92], dtype=np.float32) * flap
+                    elif i % 3 == 0:
+                        bcol = np.array([1.0, 0.82, 0.38], dtype=np.float32) * flap
                     else:
-                        bcol = np.array([1.0, 0.94, 0.52], dtype=np.float32) * flap
+                        bcol = np.array([1.0, 0.96, 0.58], dtype=np.float32) * flap
                     img[by, bx] = img[by, bx] * (1.0 - bf_vis) + bcol * bf_vis
 
         if spring_w > 0.05:
@@ -780,7 +823,7 @@ class Scene:
         ) / 255.0
 
         final_rgb = np.clip(
-            led_hi * 0.95 + haze_wide * 0.10 + bloom_tight * 0.36 + bloom_wide * 0.24,
+            led_hi * 0.94 + haze_wide * 0.13 + bloom_tight * 0.42 + bloom_wide * 0.30,
             0.0,
             1.0,
         )
