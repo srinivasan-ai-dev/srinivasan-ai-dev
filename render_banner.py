@@ -24,7 +24,7 @@ T_CHANGE = T_STEP - T_SEASON       # 4.5s super-slow clean dissolve
 # Exact season order: [0: Summer, 1: Rain, 2: Spring, 3: Autumn, 4: Snow (Winter)]
 SKY_TOP = np.array([
     [0.14, 0.28, 0.27],  # 0: Summer
-    [0.24, 0.35, 0.46],  # 1: Rain (clean dreamy silver-blue)
+    [0.05, 0.08, 0.13],  # 1: Rain (dark moody storm sky)
     [0.15, 0.48, 0.88],  # 2: Spring (clear vibrant sky blue)
     [0.20, 0.22, 0.26],  # 3: Autumn
     [0.14, 0.19, 0.28],  # 4: Snow (Winter)
@@ -32,7 +32,7 @@ SKY_TOP = np.array([
 
 SKY_HOR = np.array([
     [0.58, 0.75, 0.63],  # 0: Summer
-    [0.64, 0.76, 0.82],  # 1: Rain (bright luminous mist horizon)
+    [0.18, 0.25, 0.33],  # 1: Rain (dark overcast horizon)
     [0.58, 0.84, 0.98],  # 2: Spring (soft dreamy horizon blue)
     [0.78, 0.66, 0.46],  # 3: Autumn
     [0.48, 0.56, 0.68],  # 4: Snow (Winter)
@@ -40,7 +40,7 @@ SKY_HOR = np.array([
 
 SUN_COL = np.array([
     [1.00, 0.95, 0.74],  # 0: Summer
-    [0.86, 0.94, 1.00],  # 1: Rain (dreamy silver-pearl diffused sun)
+    [0.56, 0.66, 0.78],  # 1: Rain (muted silver glow behind dark clouds)
     [1.00, 0.96, 0.84],  # 2: Spring (dreamy warm sunlit glow)
     [1.00, 0.80, 0.44],  # 3: Autumn
     [0.76, 0.84, 0.96],  # 4: Snow (Winter)
@@ -499,23 +499,22 @@ class Scene:
 
         cloud_mask = smoothstep((self.cloud_tex - 0.44) / 0.28) * (1.0 - sky_t[..., 0] * 0.55)
         if rain_w > 0.05:
-            # Clean bright dreamy rain clouds (luminous silver-blue instead of dark grey)
-            cloud_bright = np.array([0.48, 0.60, 0.70], dtype=np.float32)
-            sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.32 * rain_w) + cloud_bright * (cloud_mask[..., None] * 0.32 * rain_w)
+            # Dark moody storm clouds
+            cloud_dark = np.array([0.04, 0.06, 0.10], dtype=np.float32)
+            sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.60 * rain_w) + cloud_dark * (cloud_mask[..., None] * 0.60 * rain_w)
         else:
             cloud_lit = blend(w, SUN_COL) * 0.35 + blend(w, SKY_HOR) * 0.65
             sky_col = sky_col * (1.0 - cloud_mask[..., None] * 0.22) + cloud_lit * (cloud_mask[..., None] * 0.22)
 
         sun_r = np.sqrt(((xx - 86.0) / 46.0) ** 2 + ((yy - 32.0) / 22.0) ** 2)
         sun_core_r = np.hypot((xx - 86.0) / 17.0, (yy - 31.0) / 12.0)
-        # Bright dreamy diffused glow even during Rain!
-        sun_strength = 0.68 * (1.0 - rain_w * 0.28)
+        sun_strength = 0.68 * (1.0 - rain_w * 0.62)
         warm_gold = np.array([1.00, 0.90, 0.60], dtype=np.float32)
-        rain_pearl = np.array([0.88, 0.96, 1.00], dtype=np.float32)
+        rain_pearl = np.array([0.52, 0.64, 0.78], dtype=np.float32)
         core_col = warm_gold * (1.0 - rain_w) + rain_pearl * rain_w
         sun_glow = (
             np.exp(-sun_r * 1.48)[..., None] * blend(w, SUN_COL) * sun_strength
-            + np.exp(-sun_core_r * 1.50)[..., None] * core_col * (0.34 * (1.0 - rain_w * 0.35))
+            + np.exp(-sun_core_r * 1.50)[..., None] * core_col * (0.34 * (1.0 - rain_w * 0.68))
         )
 
         mist = self.mist_tex[..., None] * (0.08 + 0.14 * rain_w) * (1.0 - sky_t)
@@ -749,8 +748,8 @@ class Scene:
                 img[py, px] = img[py, px] * (1.0 - pa) + pcol * pa
 
         if rain_w > 0.05:
-            # Luminous dreamy silver-blue mist veil during Rain
-            mist_veil = np.array([0.52, 0.64, 0.74], dtype=np.float32)
+            # Subtle dark-slate atmospheric rain veil so rain drops pop against the dark sky
+            mist_veil = np.array([0.16, 0.22, 0.30], dtype=np.float32)
             img = img * (1.0 - 0.14 * rain_w) + mist_veil * (0.14 * rain_w)
             rcol = np.array([0.88, 0.95, 1.00], dtype=np.float32)
             for i in range(self.n_rain):
